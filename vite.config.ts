@@ -13,15 +13,16 @@ export default defineConfig({
       const assets = JSON.parse(readFileSync('src/data/imageManifest.json', 'utf8'))
       const withBase = (asset: { src: string; small: string; width: number; smallWidth: number } | undefined) =>
         asset ? { ...asset, src: base + asset.src.slice(1), small: base + asset.small.slice(1) } : undefined
-      const first = { light: withBase(assets['/images/1.webp']), dark: withBase(assets['/images/11.webp']) }
-      const marker = "link.href = '/images/' + (theme === 'dark' ? '11' : '1') + '.webp'"
+      const firstHero = (start: number) => withBase(Array.from({ length: 10 }, (_, index) => assets[`/images/hero/${start + index}.webp`]).find(Boolean))
+      const first = { light: firstHero(1), dark: firstHero(11) }
+      const marker = "link.href = '/images/hero/' + (theme === 'dark' ? '11' : '1') + '.webp'"
       if (html.split(marker).length !== 2) {
         throw new Error('首屏预加载模板不匹配：请同步更新 index.html 和 vite.config.ts。')
       }
       return html.replace(marker, [
         'var asset = ' + JSON.stringify(first) + '[theme]',
-        "if (!asset) { link.href = " + JSON.stringify(base + 'images/') + " + (theme === 'dark' ? '11' : '1') + '.webp' }",
-        "else { link.href = asset.src; if (asset.width > asset.smallWidth) link.setAttribute('imagesrcset', asset.small + ' ' + asset.smallWidth + 'w, ' + asset.src + ' ' + asset.width + 'w') }",
+        "if (!asset) return",
+        "link.href = asset.src; if (asset.width > asset.smallWidth) link.setAttribute('imagesrcset', asset.small + ' ' + asset.smallWidth + 'w, ' + asset.src + ' ' + asset.width + 'w')",
         "link.setAttribute('imagesizes', '(max-width: 900px) 100vw, 75vw')"
       ].join('\n        '))
     }

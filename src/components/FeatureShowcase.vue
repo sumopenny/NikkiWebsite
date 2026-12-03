@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Monitor, Camera, House, Images, ScanSearch, Shirt, Sparkles, X } from 'lucide-vue-next'
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Minus, Plus, Monitor, Camera, House, Images, ScanSearch, Shirt, Sparkles, X } from 'lucide-vue-next'
 import { useImageZoom, MIN_ZOOM, ZOOM_STEP } from '../composables/useImageZoom'
-import { imageSource, imageSrcset, setImageRequest } from '../imageAssets'
+import { imageSource, imageSrcset, setImageRequest, hasImage } from '../imageAssets'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion-v'
-import { showcaseCategories, showcaseSupport, showcaseUi, type CategoryId, type Language } from '../data/showcase'
+import { showcaseCategories as configuredCategories, showcaseUi, type CategoryId, type Language } from '../data/showcase'
 
 const props = defineProps<{ language: Language; reducedMotion: boolean; appUrl: string; preloadReady: boolean }>()
+// 缺少源图时沿用已有功能示意图，不请求不存在的文件。
+const showcaseCategories = configuredCategories.map(c => ({ ...c, views: c.views.map(v => v.image && !hasImage(v.image) ? { ...v, image: null } : v) }))
 const categoryIcons = { desktop: Monitor, album: Images, outfit: Shirt, home: House, camera: Camera, resonance: Sparkles, tools: ScanSearch }
 const activeCategoryId = ref<CategoryId>(showcaseCategories[0]!.id)
 const rememberedViews = ref<Record<string, string>>({})
@@ -251,11 +253,6 @@ onBeforeUnmount(() => {
         <a class="text-link showcase-app-link" :href="appUrl" target="_blank" rel="noreferrer">{{ showcaseUi.openApp[language] }} <ArrowUpRight :size="15" /></a>
       </div>
     </div>
-    <details class="showcase-support">
-      <summary>{{ showcaseSupport.title[language] }}<ChevronDown :size="18" aria-hidden="true" /></summary>
-      <div class="showcase-support-grid"><div v-for="item in showcaseSupport.items" :key="item.title.en"><h4>{{ item.title[language] }}</h4><p>{{ item.body[language] }}</p></div></div>
-      <p class="showcase-cloud-status">{{ showcaseSupport.cloudStatus[language] }}</p>
-    </details>
     <Teleport v-if="mounted" to="body">
       <dialog ref="dialog" class="showcase-dialog" :aria-label="showcaseUi.dialogLabel[language]" @click.self="closeImage" @close="restoreDialog" @keydown.left.prevent="navigate(-1)" @keydown.right.prevent="navigate(1)">
         <figure class="preview-stage" @wheel="handleWheel" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag">
@@ -324,14 +321,6 @@ onBeforeUnmount(() => {
 .showcase-points svg { flex-shrink: 0; margin-top: 4px; color: var(--accent-deep); }
 .showcase-description > .showcase-note { padding: 12px 14px; border-left: 2px solid var(--line); background: var(--surface-soft); font-size: 13px; }
 .showcase-app-link { margin-top: 22px; }
-.showcase-support { margin-top: 30px; border-block: 1px solid var(--line); }
-.showcase-support summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; gap: 12px; cursor: pointer; color: var(--ink-soft); font-size: 14px; font-weight: 650; list-style: none; }
-.showcase-support summary::-webkit-details-marker { display: none; }
-.showcase-support[open] summary svg { transform: rotate(180deg); }
-.showcase-support-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; padding: 8px 0 20px; }
-.showcase-support h4 { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
-.showcase-support p { margin: 0; font-size: 13px; line-height: 1.8; color: var(--muted); }
-.showcase-support .showcase-cloud-status { padding-bottom: 18px; }
 .showcase-schematic { display: grid; width: 100%; aspect-ratio: 16 / 10; place-items: center; padding: clamp(14px, 3vw, 36px); border: 1px solid var(--line); border-radius: 24px; background: var(--surface-soft); }
 .schematic-window { width: 100%; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
 .schematic-chrome { display: flex; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
@@ -359,13 +348,11 @@ onBeforeUnmount(() => {
   .preview-toolbar:not(.awake):not(:hover):not(:focus-within) { opacity: .55; transform: translate(-50%,45%); }
 }
 
-@media (max-width: 900px) { .showcase-support-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .showcase-categories { gap: 7px; margin-bottom: 20px; }
   .showcase-categories button { gap: 6px; padding: 9px 11px; font-size: 13px; }
   .showcase-layout { gap: 24px; }
   .showcase-description { padding: 0; }
-  .showcase-support-grid { grid-template-columns: 1fr; gap: 20px; }
   .showcase-schematic { aspect-ratio: auto; min-height: 240px; }
 }
 @media (prefers-reduced-motion: reduce) { .showcase-categories button, .showcase-views button { transition: none; } }

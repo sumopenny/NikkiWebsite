@@ -40,7 +40,7 @@ npm run preview
 
 ## 素材
 
-- 源图片统一放在项目根目录的 `images/`，不会复制进部署目录。首屏浅色使用 `1.webp`～`10.webp`，深色使用 `11.webp`～`20.webp`；画廊使用 `gallery-1.webp`～`gallery-10.webp`。
+- 源图片统一放在项目根目录的 `images/`，不会复制进部署目录。首屏图片放在 `images/hero/`，浅色使用 `1.webp`～`10.webp`，深色使用 `11.webp`～`20.webp`；画廊图片放在 `images/gallery/`，使用 `gallery-1.webp`～`gallery-10.webp`。
 - 功能预览按桌面首页、相册管理、搭配码、家园方案、相机参数、暖暖档案、备份与工具七类组织，补充角色资料、满进动画、动态头像框和新版搭配总结。数据与截图路径在 `src/data/showcase.ts`，截图放在 `images/screenshots/`。已接入桌面首页、角色资料、满进动画及相册打开入口的新截图，并更新八张现有截图；其余无截图功能沿用文字示意。
 - 教程图为 `images/auto-update-outfit-code.webp`，保留原始纵向比例，支持打开完整图片。
 - 品牌图标位于 `public/images/brand-mark.png`，浏览器图标位于 `public/favicon.ico` 与 `public/favicon.svg`。
@@ -72,7 +72,7 @@ npm run preview
 1. 替换 `images/` 中的源 WebP，运行 `npm run dev` 或 `npm run build`。开发服务器运行期间替换图片后，也需要重新启动以生成清单。
 2. `scripts/prepare-images.mjs` 生成原尺寸及最多 960px 宽的图片，输出到 `public/images/optimized/`；地址取最终文件内容的哈希。源图、压缩参数或编码结果变化时，对应地址随之更新。宽度不超过 960px 的图片直接复用原尺寸文件。
 3. `src/data/imageManifest.json` 是自动生成的路径清单。不要手工修改它或 `optimized/`；它们不提交到 Git。
-4. 首屏探测最多两个并发，前两张优先加载；功能截图在首屏可展示后最多五个后台并发。画廊接近视口 600px 时加载当前及后续四张，教程图使用懒加载。浏览器按宽度和像素密度选择尺寸，放大截图使用原尺寸。
+4. 首屏探测最多两个并发，前两张优先加载；功能截图在首屏可展示后最多五个后台并发，优先预加载各分类首图，再加载全部分类截图；慢速网络仅预加载当前分类。缺图根据构建清单跳过。画廊接近视口 600px 时加载当前及后续四张，教程图使用懒加载。浏览器按宽度和像素密度选择尺寸，放大截图使用原尺寸。
 5. `dist` 只包含公开资源和生成图片，不包含 `images/` 源图。`/images/*`（含 optimized）统一缓存 7 天；JS/CSS 构建产物按内容哈希长期缓存。
 6. 构建后运行 `node scripts/verify-image-loading.mjs`，验证加载队列、输出内容哈希、尺寸、部署引用、源图排除和图片缓存配置。
 

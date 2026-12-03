@@ -7,6 +7,7 @@ const base = import.meta.env.BASE_URL
 const logicalPath = (src: string): string =>
   base !== '/' && src.startsWith(base) ? '/' + src.slice(base.length) : src
 const asset = (src: string) => entries[logicalPath(src)] ?? bySource.get(logicalPath(src))
+export const hasImage = (src: string): boolean => Boolean(asset(src))
 const withBase = (src: string): string =>
   src.startsWith('/') && !src.startsWith('//') ? base + src.slice(1) : src
 export const imageSource = (src: string): string => withBase(asset(src)?.src ?? logicalPath(src))

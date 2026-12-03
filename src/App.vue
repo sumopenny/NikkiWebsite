@@ -26,7 +26,8 @@ import {
 } from 'lucide-vue-next'
 import { MotionConfig, motion, useScroll, useTransform } from 'motion-v'
 import FeatureShowcase from './components/FeatureShowcase.vue'
-import { imageSource, imageSrcset, setImageRequest } from './imageAssets'
+import PageScrollbar from './components/PageScrollbar.vue'
+import { imageSource, imageSrcset, setImageRequest, hasImage } from './imageAssets'
 
 type Language = 'zh' | 'en'
 type Theme = 'light' | 'dark'
@@ -39,19 +40,19 @@ const assetPath = (file: string): string => imageSource(`/images/${file}`)
  * 浅色模式读取 1.webp ~ 10.webp，深色模式读取 11.webp ~ 20.webp，各最多 10 张。
  *
  * 张数完全由目录里实际存在的文件决定：下面只列出「上限」10 个文件名，
- * 运行时逐个探测，**存在的都会被收集**，缺号不会中断探测
+ * 根据构建清单跳过缺号，只请求实际存在的图片
  * （例如只有 1、3、5 就是 3 张，全部会播）。位数不用补零（用 1.webp 而非 01.webp）。
  */
 const HERO_SLIDE_LIMIT = 10
-const heroSlidesLight: string[] = Array.from({ length: HERO_SLIDE_LIMIT }, (_, index) => assetPath(`${index + 1}${IMAGE_EXT}`))
-const heroSlidesDark: string[] = Array.from({ length: HERO_SLIDE_LIMIT }, (_, index) => assetPath(`${index + 11}${IMAGE_EXT}`))
+const heroSlidesLight: string[] = Array.from({ length: HERO_SLIDE_LIMIT }, (_, index) => assetPath(`hero/${index + 1}${IMAGE_EXT}`))
+const heroSlidesDark: string[] = Array.from({ length: HERO_SLIDE_LIMIT }, (_, index) => assetPath(`hero/${index + 11}${IMAGE_EXT}`))
 /**
  * 画廊美照（16:10 横向原图，建议宽度 2000px+），顺序即轮播顺序。
- * 堆叠卡片固定 10 张（保持原有堆叠转场），每张卡各自探测对应文件是否存在：
+ * 堆叠卡片固定 10 张（保持原有堆叠转场），根据构建清单判断对应文件是否存在：
  * 有图就显示照片，没有就显示占位骨架。
  */
 const GALLERY_SLIDE_LIMIT = 10
-const galleryPhotoSlots: string[] = Array.from({ length: GALLERY_SLIDE_LIMIT }, (_, index) => assetPath(`gallery-${index + 1}${IMAGE_EXT}`))
+const galleryPhotoSlots: string[] = Array.from({ length: GALLERY_SLIDE_LIMIT }, (_, index) => assetPath(`gallery/gallery-${index + 1}${IMAGE_EXT}`))
 /** 画廊探测结果：第 N 个卡位是否有真实照片。 */
 const galleryAvailable = ref<Record<number, boolean>>({})
 /**
@@ -111,7 +112,7 @@ const heroArtMotionStyle = computed(() => ({ y: prefersReducedMotion.value ? 0 :
 const heroAvailable = ref<Record<number, boolean>>({})
 /**
  * 该主题组「可以开始渲染了」的开关，同时兼作「不必重复探测」的标记。
- * 置位时机有两处：组内**第 1 张** onload（提前放行），或整轮探测 onDone（兜住第 1 张缺失的情况）。
+ * 置位时机有两处：组内清单中第一张图 onload（提前放行），或整轮探测 onDone（兜住加载失败的情况）。
  * 因此它**不等于**「整组都探完了」—— 放行之后剩余的图仍会陆续补进 heroAvailable。
  */
 const heroProbed = ref<Record<Theme, boolean>>({ light: false, dark: false })
@@ -137,7 +138,7 @@ function heroSlotKey(index: number, group: Theme = theme.value): number {
  * 顺序仍按文件名序号从小到大。
  *
  * 用 heroProbed 当门禁是为了避免乱序到达时「先拿第 5 张当首图、随后换成第 1 张」的闪动；
- * 该标记会在第 1 张到达时立即置位（见 probeHeroSlides），所以首图不必等整组下载完。
+ * 该标记会在清单中第一张图到达时立即置位（见 probeHeroSlides），所以首图不必等整组下载完。
  * 放行时列表里可能只有前几张，之后会随探测进展自动补全。
  */
 const heroVisibleSlides = computed(() => {
@@ -219,7 +220,6 @@ const trustIcons = [FileImage, MonitorSmartphone, Archive, Heart, Shirt, Cloud]
 
 const links = {
   app: 'https://nikkicube.pages.dev/',
-  fallback: 'https://infinity-nikki-album-manager.vercel.app/',
   github: 'https://github.com/sumopenny/Infinity-Nikki-Toolkit',
   // 反馈入口：小红书主页（原 GitHub Issues 已不再作为对外反馈渠道）
   feedback: 'https://xhslink.cn/o/57r27sFj6zH',
@@ -340,7 +340,7 @@ const copy = computed(() => language.value === 'zh'
       footerLine: '为每一张心动留个位置。', disclaimer: '独立社区项目 · 与《无限暖暖》官方无隶属或背书关系',
       themeLight: '浅色主题', themeDark: '深色主题', languageLabel: '切换语言',
       menuOpen: '打开导航菜单', menuClose: '关闭导航菜单',
-      appUnavailableNote: '若主站暂时无法访问，可试用备用站点。'
+      appUnavailableNote: '若网站暂时无法访问，可能是网络原因，请尝试刷新页面、切换 Wi-Fi 或移动数据，也可稍后再试。'
     }
   : {
       nav: ['Home', 'Features', 'Usage guide', 'FAQ'],
@@ -447,7 +447,7 @@ const copy = computed(() => language.value === 'zh'
       footerLine: 'A little place for every lovely moment.', disclaimer: 'Independent community project · Not affiliated with or endorsed by Infinity Nikki',
       themeLight: 'Light theme', themeDark: 'Dark theme', languageLabel: 'Switch language',
       menuOpen: 'Open navigation menu', menuClose: 'Close navigation menu',
-      appUnavailableNote: 'If the main site is temporarily unavailable, try the alternate site.'
+      appUnavailableNote: 'If the website is temporarily unavailable, it may be a network issue. Try refreshing, switching between Wi-Fi and mobile data, or trying again later.'
     })
 
 
@@ -507,7 +507,7 @@ function setLanguage(value: Language): void {
   language.value = value
   document.documentElement.lang = value === 'zh' ? 'zh-CN' : 'en'
   // 标签页标题中英文统一，不再随语言切换
-  document.title = '官网 · 暖立方'
+  document.title = '官网 · 暖立方-无限暖暖工具集'
   document.querySelector('meta[name="description"]')?.setAttribute('content', value === 'zh'
     ? '暖立方（Nikki³）是无限暖暖玩家工具集，提供无限暖暖相册管理、搭配码解析、家园方案管理、相机参数、共鸣记录、个人衣橱、妆容图鉴与满进动画。查看功能介绍、使用指南并进入在线工具。'
     : 'NikkiCube (Nikki³) is an Infinity Nikki toolkit for photo albums, outfit codes, home plans, camera presets, resonance records, wardrobe tracking, makeup and evolution animations. Explore features, guides and the online app.')
@@ -534,12 +534,13 @@ function showNextHeroSlide(): void {
 }
 
 function probeAvailable(slots: string[], onHit: (slot: number) => void, onDone: () => void, priorityFor: (slot: number) => 'high' | 'low' = () => 'low'): void {
-  let cursor = 0, active = 0, remaining = slots.length
+  const available = slots.map((src, index) => ({ src, slot: index + 1 })).filter(item => hasImage(item.src))
+  let cursor = 0, active = 0, remaining = available.length
   if (!remaining) { onDone(); return }
   const pump = () => {
     if (imageLoadingStopped) return
-    while (active < 2 && cursor < slots.length) {
-      const index = cursor++, slot = index + 1, image = new Image()
+    while (active < 2 && cursor < available.length) {
+      const { src, slot } = available[cursor++]!, image = new Image()
       active++
       image.setAttribute('fetchpriority', priorityFor(slot))
       const settle = (success: boolean) => {
@@ -551,7 +552,7 @@ function probeAvailable(slots: string[], onHit: (slot: number) => void, onDone: 
       }
       image.onload = () => settle(true)
       image.onerror = () => settle(false)
-      setImageRequest(image, slots[index]!, '(max-width: 900px) 100vw, 75vw')
+      setImageRequest(image, src, '(max-width: 900px) 100vw, 75vw')
     }
   }
   pump()
@@ -566,20 +567,21 @@ function probeAvailable(slots: string[], onHit: (slot: number) => void, onDone: 
 function probeHeroSlides(group: Theme): void {
   const slots = group === 'dark' ? heroSlidesDark : heroSlidesLight
   const base = heroSlotBase(group)
+  const firstSlot = slots.findIndex(hasImage) + 1
   const markProbed = (): void => { heroProbed.value = { ...heroProbed.value, [group]: true } }
 
   probeAvailable(
     slots,
     (slot) => {
       heroAvailable.value = { ...heroAvailable.value, [base + slot - 1]: true }
-      // 第 1 张一到就解锁渲染，不再等整组探测跑完 ——
+      // 清单中第一张图一到就解锁渲染，不再等整组探测跑完 ——
       // 否则 heroVisibleSlides 会一直返回空数组，首屏要空等整组全部下载完才显示第一张。
-      // 仍以「第 1 张」而不是「任何一张」为解锁条件：并发下图片可能乱序到达，
+      // 仍以「清单中第一张图」而不是「任何一张」为解锁条件：并发下图片可能乱序到达，
       // 若第 5 张先到就拿它当首图、随后第 1 张到了再换一次，会出现可见闪动。
-      if (slot === 1) markProbed()
+      if (slot === firstSlot) markProbed()
     },
     markProbed,
-    (slot) => (slot <= 2 ? 'high' : 'low')
+    (slot) => (slot <= 2 || slot === firstSlot ? 'high' : 'low')
   )
 }
 
@@ -608,7 +610,7 @@ function probeGallerySlides(): void {
   if (!galleryStarted.value) return
   const wanted = Array.from({ length: Math.min(5, gallerySlideCount) }, (_, offset) => (activeGalleryIndex.value + offset) % gallerySlideCount + 1)
   for (const slot of wanted) {
-    if (galleryRequested.has(slot)) continue
+    if (galleryRequested.has(slot) || !hasImage(galleryPhotoSlots[slot - 1]!)) continue
     galleryRequested.add(slot); galleryPending.push(slot)
   }
   galleryPending.sort((a,b) => (a-1-activeGalleryIndex.value+gallerySlideCount)%gallerySlideCount - (b-1-activeGalleryIndex.value+gallerySlideCount)%gallerySlideCount)
@@ -911,14 +913,7 @@ onBeforeUnmount(() => {
         </motion.div>
       </section>
 
-      <div id="start" class="usage-guide" role="region" :aria-label="copy.nav[2]">
-      <section class="section start-section" aria-labelledby="usage-guide-title">
-        <motion.div class="start-header" v-bind="sectionReveal"><span class="eyebrow">{{ copy.startKicker }}</span><h2 id="usage-guide-title">{{ copy.startTitle }}</h2><p>{{ copy.startBody }}</p><a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a><small>{{ copy.appUnavailableNote }} <a :href="links.fallback" target="_blank" rel="noreferrer">{{ language === 'zh' ? '备用网站' : 'Alternate site' }}</a></small></motion.div>
-        <motion.ul class="steps-list guide-routes" :initial="'hidden'" :while-in-view="'visible'" :variants="featureGridVariants" :in-view-options="{ once: true, amount: 0.25 }">
-          <motion.li v-for="step in copy.startSteps" :key="step.no" :variants="featureCardVariants"><span>{{ step.no }}</span><div><h3>{{ step.title }}</h3><p>{{ step.body }}</p></div><ArrowRight :size="18" /></motion.li>
-        </motion.ul>
-      </section>
-
+      <div class="usage-guide" role="region" :aria-label="copy.nav[2]">
       <section id="outfit-code-guide" class="tutorial-band">
         <div class="section tutorial-inner">
           <motion.div class="tutorial-copy" v-bind="sectionReveal">
@@ -935,12 +930,19 @@ onBeforeUnmount(() => {
             <a class="button-primary tutorial-cta" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.tutorialAppLink }}</a>
           </motion.div>
           <motion.figure class="tutorial-figure" v-bind="sectionReveal">
-            <a class="tutorial-figure-link" :href="imageSource('/images/auto-update-outfit-code.webp')" target="_blank" rel="noreferrer" :aria-label="copy.tutorialImageOpen">
+            <a v-if="hasImage('/images/auto-update-outfit-code.webp')" class="tutorial-figure-link" :href="imageSource('/images/auto-update-outfit-code.webp')" target="_blank" rel="noreferrer" :aria-label="copy.tutorialImageOpen">
               <img class="tutorial-image" :src="imageSource('/images/auto-update-outfit-code.webp')" :srcset="imageSrcset('/images/auto-update-outfit-code.webp')" sizes="(max-width: 900px) 90vw, 440px" loading="lazy" decoding="async" :alt="copy.tutorialImageAlt" />
             </a>
             <figcaption>{{ copy.tutorialImageCaption }}</figcaption>
           </motion.figure>
         </div>
+      </section>
+
+      <section id="start" class="section start-section" aria-labelledby="usage-guide-title">
+        <motion.div class="start-header" v-bind="sectionReveal"><span class="eyebrow">{{ copy.startKicker }}</span><h2 id="usage-guide-title">{{ copy.startTitle }}</h2><p>{{ copy.startBody }}</p><a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a><small>{{ copy.appUnavailableNote }}</small></motion.div>
+        <motion.ul class="steps-list guide-routes" :initial="'hidden'" :while-in-view="'visible'" :variants="featureGridVariants" :in-view-options="{ once: true, amount: 0.25 }">
+          <motion.li v-for="step in copy.startSteps" :key="step.no" :variants="featureCardVariants"><span>{{ step.no }}</span><div><h3>{{ step.title }}</h3><p>{{ step.body }}</p></div><ArrowRight :size="18" /></motion.li>
+        </motion.ul>
       </section>
 
       </div>
@@ -997,5 +999,6 @@ onBeforeUnmount(() => {
     </footer>
 
   </div>
+  <PageScrollbar :label="language === 'zh' ? '页面滚动' : 'Page scroll'" />
   </MotionConfig>
 </template>

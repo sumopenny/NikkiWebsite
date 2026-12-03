@@ -70,8 +70,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + 
  */
 html {
   scrollbar-width: thin;                                   /* Firefox：细滚动条 */
-  scrollbar-gutter: stable;                                /* 预留滚动条占位，防止布局宽度跳变 */
-  scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;  /* Firefox：滑块 / 轨道 */
+  scrollbar-color: var(--scrollbar-thumb) transparent;  /* Firefox：滑块 / 轨道 */
 }
 ::-webkit-scrollbar { width: 10px; height: 10px; }          /* 纵向 / 横向滚动条宽度 */
 ::-webkit-scrollbar-track { background: transparent; }      /* 轨道透明，融入页面底色 */
@@ -79,12 +78,29 @@ html {
   border: 3px solid transparent;                            /* 用透明边框把滑块"缩细"，并留出间距 */
   border-radius: 999px;
   background-clip: padding-box;
-  background-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  background-color: var(--scrollbar-thumb);
 }
-::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--accent-deep) 78%, transparent); }
+::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover); }
 ::-webkit-scrollbar-corner { background: transparent; }
 
-body { min-width: 320px; margin: 0; background: var(--page); color: var(--ink); font-size: 16px; transition: background-color .3s ease, color .3s ease; }
+/* Overlay page scrollbar: preserve native scrolling without reserving viewport width. */
+html.has-page-scrollbar, html.has-page-scrollbar body { scrollbar-width: none; scrollbar-gutter: auto; }
+html.has-page-scrollbar::-webkit-scrollbar, html.has-page-scrollbar body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+@media (max-width: 900px) {
+  html, body { scrollbar-width: none; scrollbar-gutter: auto; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}
+:root {
+  --scrollbar-thumb: rgba(201, 132, 134, 0.42);
+  --scrollbar-thumb-hover: rgba(201, 132, 134, 0.68);
+}
+:root[data-theme='dark'] {
+  --scrollbar-thumb: rgba(239, 176, 178, 0.42);
+  --scrollbar-thumb-hover: rgba(239, 176, 178, 0.68);
+}
+
+body { min-width: 0; margin: 0; background: var(--page); color: var(--ink); font-size: 16px; transition: background-color .3s ease, color .3s ease; }
 button, a { font: inherit; }
 button { color: inherit; }
 a { color: inherit; text-decoration: none; }
@@ -124,25 +140,15 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .header-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--ink) 16%, transparent); }
 .menu-toggle, .mobile-nav { display: none; }
 
-.hero-section { position: relative; display: grid; padding: 14px 0 0; }
-/*
- * 首屏版式（仅桌面端）：照片不居中，整体右移；文字卡片左移，
- * 卡片右半部分叠压在照片左边缘之上，形成「部分重叠」的错位构图。
- * 桌面端左基准边距统一用 --hero-gutter，卡片比照片左边缘再往左多出 --hero-overlap。
- * 移动端（≤900px）在两个断点里各自复位，保持原有的竖向堆叠版式。
- */
-.hero-section { --hero-gutter: max(48px, calc((100vw - 1200px) / 2)); --hero-overlap: clamp(56px, 6vw, 96px); --hero-right-gap: 48px; }
-/*
- * ★ 宽度必须把 --hero-overlap 一起减掉 —— 这一侧的左边距已经吃了 gutter + overlap，
- *   少减一个 overlap，照片右缘就会顶出视口被 .site-shell 的 overflow: clip 裁掉
- *   （实测 1300px 裁 28px、1200px 裁 62px，一路裁到 900px 才结束）。
- *   减掉之后：宽屏仍是 1200px 满宽（版式与改动前逐像素一致），窄屏才随空间自动收窄。
- * ★ --hero-right-gap 是照片右缘与窗口之间刻意保留的间距。
- *   不留的话，窗口一窄照片右缘就一路顶到窗口边上、圆角贴着边框 ——
- *   别指望 margin-right: var(--hero-gutter) 去兜：过约束时 CSS 会把 margin-right 丢弃。
- *   取值抄正文栏 .section 的左右边距（>1100px 为 48px、≤1100px 为 32px），
- *   这样照片右缘正好与 .trust-strip / 正文栏右缘对齐；≤900px 单栏流式下必须归 0（照片居中）。
- */
+/* Desktop: the copy overlaps the photo; both share the same horizontal gutter. */
+.hero-section {
+  --hero-gutter: max(48px, calc((100vw - var(--content-width)) / 2));
+  --hero-overlap: clamp(56px, 6vw, 96px);
+  --hero-right-gap: 48px;
+  position: relative;
+  display: grid;
+  padding: 14px 0 0;
+}
 .hero-art { position: relative; grid-area: 1 / 1; width: min(var(--content-width), calc(100% - var(--hero-gutter) - var(--hero-overlap) - var(--hero-right-gap))); min-height: 540px; max-height: calc(100svh - var(--header-height) - 52px); aspect-ratio: 16 / 9; margin-left: calc(var(--hero-gutter) + var(--hero-overlap)); margin-right: var(--hero-gutter); overflow: hidden; border-radius: 28px; background: var(--surface-tint); }
 /*
  * 深色模式：给首屏照片加一圈亮色外发光（柔光、无方向）。
@@ -172,20 +178,24 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .hero-placeholder .art-placeholder-title { top: calc(31% + 42px); }
 .hero-placeholder .art-placeholder-ratio { top: calc(31% + 70px); }
 .hero-placeholder .art-placeholder-code { top: calc(31% + 112px); }
-/*
- * 卡片水平位置：left 内联展开，不额外引入变量。
- * ★ 想单独挪动文字卡片，改 left 里最后那个偏移量（-90px），数值越大卡片越靠左。
- *   最外层 max(48px, …) 是防出屏下限：max() 里的 48px 在窗口 < 1380px 时恒取 48，
- *   原式于是算成负数，卡片左缘被 .site-shell 的 overflow: clip 裁掉
- *   （1366px 裁 7px、1300px 裁 40px、≤1200px 恒裁 42px）。套上限后最窄也不会贴出屏幕。
- *   下限取 48px 而不是 0，是为了让卡片左缘和全站 .section 的 48px 边距对齐。
- *   left 只管左缘，width 只管右缘，两者独立 —— 只想挪位置就只改 left 里的偏移量。
- */
-.hero-copy { position: relative; z-index: 2; grid-area: 1 / 1; align-self: start; width: min(500px, calc(100% - max(48px, (100vw - 1200px) / 2) - 88px)); margin: calc(clamp(84px, 8vw, 112px) + 70px) 0 0 max(48px, calc(max(48px, (100vw - 1200px) / 2) - 90px)); padding: 30px 34px; border: 1px solid color-mix(in srgb, var(--line) 78%, transparent); border-radius: 28px; background: color-mix(in srgb, var(--page) 66%, transparent); box-shadow: var(--shadow); backdrop-filter: blur(10px); }
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: center;
+  width: min(clamp(410px, 45vw, 500px), calc(100% - 2 * var(--hero-gutter)));
+  margin: 0 0 0 max(48px, calc(var(--hero-gutter) - 90px));
+  padding: 30px 34px;
+  border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--page) 66%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--accent-deep); font-size: 11px; font-weight: 700; line-height: 1.5; }
 .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px var(--mint-soft); }
-.hero-copy h1 { max-width: 570px; margin: 17px 0 14px; white-space: pre-line; font-size: 60px; font-weight: 650; line-height: 1.14; }
-.hero-description { max-width: 500px; margin: 0; color: var(--ink-soft); font-size: 16px; line-height: 1.85; }
+.hero-copy h1 { margin: 17px 0 14px; white-space: pre-line; font-size: clamp(39px, calc(30px + 2.2vw), 60px); font-weight: 650; line-height: 1.14; overflow-wrap: anywhere; }
+.hero-description { margin: 0; color: var(--ink-soft); font-size: 16px; line-height: 1.85; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 24px; }
 .button-primary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 1px solid var(--accent-button); border-radius: 14px; background: var(--accent-button); color: #fff; font-size: 14px; font-weight: 650; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
 .button-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 27%, transparent); }
@@ -194,7 +204,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .button-secondary:hover { color: var(--accent-deep); }
 .button-secondary:hover svg { transform: translateY(3px); }
 .hero-note { display: flex; align-items: center; gap: 8px; margin: 22px 0 0; color: var(--muted); font-size: 12px; }
-.hero-note svg { color: var(--rose); }
+.hero-note svg { flex: 0 0 auto; color: var(--rose); }
 /*
  * z-index: 3 —— 它锚在 .hero-section 底部，而 .hero-section 的高度由 .hero-art 撑开，
  * 所以这行小字会正好落在照片下缘上。照片本体的 .hero-photo 是 z-index: 2，
@@ -287,11 +297,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .gallery-dot.active { width: 23px; background: var(--accent-deep); }
 .gallery-autoplay:disabled { opacity: .55; cursor: not-allowed; }
 
+.usage-guide { border-top: 1px solid var(--line); }
 .start-section { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: 72px; padding-top: 112px; padding-bottom: 116px; }
 .start-header h2 { max-width: 550px; }
 .start-header > p { max-width: 510px; margin: 16px 0 23px; color: var(--ink-soft); font-size: 15px; line-height: 1.85; }
 .start-header small { display: block; margin-top: 13px; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.start-header small a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
 .steps-list { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
 .steps-list li { display: grid; grid-template-columns: 42px minmax(0, 1fr) 20px; align-items: center; gap: 14px; min-height: 96px; border-bottom: 1px solid var(--line); }
 .steps-list li > span { color: var(--accent-deep); font-size: 12px; font-weight: 700; }
@@ -345,8 +355,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
   .desktop-nav { gap: 18px; }
   .section, .trust-strip { width: calc(100% - 64px); }
   .hero-section { --hero-gutter: 40px; --hero-overlap: clamp(48px, 5vw, 76px); --hero-right-gap: 32px; }
-  .hero-copy { width: calc(100% - 492px); margin: 72px 0 0 52px; padding: 26px 30px; }
-  .hero-copy h1 { margin-block: 14px 12px; font-size: 54px; }
+  .hero-copy { padding: 26px 30px; }
+  .hero-copy h1 { margin-block: 14px 12px; }
   .hero-index { right: 40px; }
   .gallery-inner { gap: 38px; }
   .faq-inner { gap: 44px; }
@@ -362,28 +372,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
   .mobile-nav a { display: flex; min-height: 50px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: 14px; }
   .mobile-nav a:last-child { border-bottom: 0; }
   .mobile-nav a.active, .mobile-nav a svg { color: var(--accent-deep); }
-  /*
-   * ≤900px 起放弃桌面端的「照片右移、卡片叠压」错位版式，改为竖向依次排列：
-   * 照片（保持 16:9 完整显示）→ 文字卡片 → 信任条。
-   * 卡片改成 static 回到文档流后会自己撑开 .hero-section，信任条随即被顶到卡片下方，
-   * 所以「卡片下移压住信任条」的问题从根上消失，不再需要靠 top 数值去躲避。
-   * min-height / max-height 必须一并复位：基础规则的 540px 最小高度会把 16:9 容器顶高，
-   * 多出来的高度又被 object-fit: cover 裁掉，照片就又不完整了。
-   */
+  /* Single column: keep the photo and copy equal in width and in normal flow. */
   .hero-section { display: block; --hero-overlap: 0px; --hero-right-gap: 0px; }
-  .hero-art { grid-area: auto; min-height: auto; max-height: none; margin-inline: auto; }
-  /*
-   * 卡片与照片同宽同轴（共用 --hero-gutter 推出的同一个宽度表达式），两者间距 20px。
-   * 背景换成实心 --surface 并关掉 backdrop-filter —— 卡片不再压在照片上，
-   * 背后只剩纯色页面底色，毛玻璃已无可透之物，留着只是白白消耗一次合成。
-   */
-  .hero-copy { position: static; grid-area: auto; width: min(var(--content-width), calc(100% - var(--hero-gutter))); margin: 20px auto 0; background: var(--surface); backdrop-filter: none; }
-  .hero-copy h1 { font-size: 54px; }
-  /*
-   * 单栏下这行角标锚在 .hero-section 底部，而 section 现在由「照片 + 卡片」共同撑高，
-   * 它会落到卡片下方的空白里、脱离照片下缘；移动端本来也没有"贴着左边文字"的对照需求，
-   * 所以 ≤900px 起不再显示（原先只在 ≤640px 隐藏）。
-   */
+  .hero-art, .hero-copy { grid-area: auto; width: min(var(--content-width), calc(100% - var(--hero-gutter))); margin-inline: auto; }
+  .hero-art { min-height: auto; max-height: none; }
+  .hero-copy { position: static; margin-top: 20px; background: var(--surface); backdrop-filter: none; }
   .hero-index { display: none; }
 
   .trust-item { min-height: 82px; padding: 14px 18px; }
@@ -391,20 +384,20 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
   .showcase-section { padding-block: 84px; }
   .section-heading { align-items: flex-start; gap: 24px; }
   .section-heading h2, .gallery-copy h2, .tutorial-copy h2, .start-header h2, .faq-heading h2 { font-size: 36px; }
-  .showcase-layout { grid-template-columns: 1fr; gap: 20px; }
+  .showcase-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .showcase-side { padding: 0; }
   .gallery-band { padding-block: 68px; }
-  .gallery-inner { grid-template-columns: 1fr; gap: 30px; }
+  .gallery-inner { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .gallery-copy p { max-width: 560px; }
   .tutorial-band { padding-block: 68px; }
-  .tutorial-inner { grid-template-columns: 1fr; gap: 30px; }
+  .tutorial-inner { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .tutorial-figure { width: min(100%, 440px); }
   .art-gallery { width: min(100%, 680px); margin-inline: auto; }
   .gallery-controls { width: min(100%, 680px); margin-inline: auto; padding-right: 0; }
-  .start-section { grid-template-columns: 1fr; gap: 34px; padding-block: 84px; }
+  .start-section { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-block: 84px; }
   .start-header > p { max-width: 650px; }
   .faq-section { padding-block: 76px; }
-  .faq-inner { grid-template-columns: 1fr; gap: 28px; }
+  .faq-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .faq-heading h2 { max-width: 600px; }
 }
 
@@ -430,10 +423,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
   .hero-placeholder .art-placeholder-title { top: calc(18% + 35px); font-size: 13px; }
   .hero-placeholder .art-placeholder-ratio { top: calc(18% + 62px); font-size: 11px; }
   .hero-placeholder .art-placeholder-code { top: calc(18% + 104px); font-size: 9px; }
-  /* 宽度与位置已在 ≤900px 统一为「与照片同宽 + 20px 间距」，卡片已回到文档流，这里只收窄内边距 */
-  .hero-copy { padding: 22px 19px; }
   .eyebrow { gap: 7px; font-size: 10px; }
-  .hero-copy h1 { margin: 13px 0 12px; font-size: 43px; line-height: 1.2; }
+  .hero-copy { padding: 22px 19px; }
+  .hero-copy h1 { margin: 13px 0 12px; line-height: 1.2; }
   .hero-description { font-size: 15px; line-height: 1.75; }
   .hero-actions { gap: 14px; margin-top: 17px; }
   .button-primary { min-height: 46px; padding-inline: 13px; font-size: 13px; }
@@ -504,7 +496,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
   .icon-button { width: 35px; height: 35px; }
   .section, .trust-strip { width: calc(100% - 28px); }
   .hero-copy { padding: 19px 15px; }
-  .hero-copy h1 { font-size: 39px; }
   .hero-placeholder .art-placeholder-ratio { font-size: 10px; }
   .gallery-arrow, .gallery-autoplay { width: 35px; height: 35px; }
   .gallery-step-controls { gap: 7px; }

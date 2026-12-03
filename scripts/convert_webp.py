@@ -55,7 +55,7 @@ def main() -> int:
         dst = os.path.join(args.dst, os.path.splitext(rel)[0] + '.webp')
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         # 子目录（screenshots/）使用独立的截图质量参数
-        q = args.shot_quality if os.path.dirname(rel) else args.quality
+        q = args.shot_quality if rel.split(os.sep)[0] == "screenshots" else args.quality
         try:
             with Image.open(src) as raw:
                 im = ImageOps.exif_transpose(raw)

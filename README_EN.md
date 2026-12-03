@@ -40,7 +40,7 @@ The homepage has a self-referencing canonical; `public/robots.txt` references `p
 
 ## Assets
 
-- Keep source WebP files in the project-root `images/` directory, outside the public deployment tree. Light hero photos use `1.webp`–`10.webp`, dark photos use `11.webp`–`20.webp`, and gallery photos use `gallery-1.webp`–`gallery-10.webp`.
+- Keep source WebP files in the project-root `images/` directory, outside the public deployment tree. Hero photos are in `images/hero/`. Light hero photos use `1.webp`–`10.webp`, dark photos use `11.webp`–`20.webp`, and gallery photos in `images/gallery/` use `gallery-1.webp`–`gallery-10.webp`.
 - Feature previews cover Desktop home, Album, Outfit codes, Home schemes, Camera presets, Nikki Archive, and Backup & tools. They include character profiles, evolution animations, animated avatar frames and outfit insights. Content lives in `src/data/showcase.ts`; screenshots belong in `images/screenshots/`. New desktop home, character profile, evolution animation and album entry screenshots are connected, and eight existing screenshots are updated. Features without screenshots retain text illustrations.
 - The tutorial source is `images/auto-update-outfit-code.webp`, displayed at its original portrait ratio with a link to the complete image.
 - The brand image is `public/images/brand-mark.png`; browser icons are `public/favicon.ico` and `public/favicon.svg`.
@@ -71,7 +71,7 @@ This is an independent community tool. It is not affiliated with, authorized, or
 1. Replace source WebP files under `images/`, then run `npm run dev` or `npm run build`. Restart the dev server after replacing files to regenerate its manifest.
 2. `scripts/prepare-images.mjs` writes full-size and up-to-960px variants to `public/images/optimized/`. Filenames hash the actual output bytes, so changes to images, compression or encoding produce new URLs. Images no wider than 960px reuse the full-size file.
 3. Do not edit the generated `src/data/imageManifest.json` or `optimized/` directory manually; both are ignored by Git.
-4. Hero probing uses two concurrent requests, prioritizing the first two photos. Screenshots preload with up to five concurrent requests after the hero is ready to display. Gallery loading starts within 600px of the viewport for the current and following four slots. The tutorial is lazy-loaded. Responsive images account for display width and pixel density; enlarged screenshots use the full-size variant.
+4. Hero probing uses two concurrent requests, prioritizing the first two photos. Screenshots preload with up to five concurrent requests after the hero is ready to display, prioritizing the first image of each category before preloading all categories (active category only on slow connections). Missing images are skipped using the build manifest. Gallery loading starts within 600px of the viewport for the current and following four slots. The tutorial is lazy-loaded. Responsive images account for display width and pixel density; enlarged screenshots use the full-size variant.
 5. `dist` contains generated images and public assets, excluding the `images/` source tree. All `/images/*` responses, including optimized variants, use a seven-day cache; hashed JS/CSS bundles retain long-term caching.
 6. After building, run `node scripts/verify-image-loading.mjs` to check loading queues, output hashes, dimensions, deployment references, source exclusion and image cache rules.
 
