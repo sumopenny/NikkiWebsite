@@ -231,7 +231,7 @@ const links = {
 const copy = computed(() => language.value === 'zh'
   ? {
       nav: ['首页', '功能预览', '使用指南', '常见问题'],
-      eyebrow: 'INFINITY NIKKI · LOCAL ALBUM STUDIO',
+      eyebrow: 'INFINITY NIKKI · TOOLKIT',
       title: '把每一段心动，\n好好珍藏。',
       heroBody: "暖立方（Nikki³）是为无限暖暖玩家打造的实用工具集。整理游戏照片，珍藏搭配、家园灵感与相机参数，记录共鸣，查看个人衣橱收集进度与妆容图鉴，让珍贵瞬间留在自己的设备里。",
       useNow: '打开网站',
@@ -248,7 +248,7 @@ const copy = computed(() => language.value === 'zh'
       galleryBody: '尽情欣赏暖暖美照，让官网也像一本小小的旅途画册。',
       tutorialKicker: 'OUTFIT CODE · AUTO UPDATE',
       tutorialTitle: '自动更新搭配码，几步就能设好。',
-      tutorialBody: '授权当前游戏目录后，在游戏中生成搭配码，再回到网页即可自动接收。每次只能读取一个搭配码；每生成一个后，请回到网站读取，再生成下一个。',
+      tutorialBody: '授权游戏目录后，每生成一个搭配码，请回到网站接收，再生成下一个。只能读取最新一条，不能批量找回历史搭配码。',
       tutorialSteps: [
         { no: '01', title: '授权游戏目录', body: '在电脑端点击“授权 X6Game”，选择当前游戏的 X6Game 文件夹；已授权可直接继续。' },
         { no: '02', title: '在游戏中框选搭配', body: '点击分享，再点搭配截图右下角的框选按钮，调整展示区域并确认。' },
@@ -258,14 +258,14 @@ const copy = computed(() => language.value === 'zh'
       tutorialImageAlt: '三张游戏截图展示框选搭配截图并生成搭配码的操作步骤。',
       tutorialImageCaption: '游戏内框选与生成搭配码步骤图',
       tutorialImageOpen: '打开完整操作步骤图',
-      tutorialAppLink: '打开相册工具',
+      tutorialAppLink: '打开暖立方工具集',
       artPortrait: '暖暖游戏美照', artRatioPortrait: '建议比例 16:10 · 横幅原图',
       galleryLabel: '暖暖美照轮播', gallerySlide: (index: number) => `第 ${index} 张，共 ${gallerySlideCount} 张`,
       galleryControlsLabel: '画廊控制', galleryPrevious: '上一张美照', galleryNext: '下一张美照',
       galleryPause: '暂停自动播放', galleryPlay: '继续自动播放', galleryMotionOff: '系统减少动态效果已关闭自动播放',
       startKicker: 'USAGE GUIDE',
       startTitle: '找到你的上手方式。',
-      startBody: "相册管理需要电脑端目录授权；搭配码、家园方案、相机参数与暖暖档案可在电脑和手机直接使用。",
+      startBody: "相册管理需要电脑端目录授权；搭配码、家园方案、相机参数与暖暖档案可在电脑和手机直接使用。手机和平板请竖屏使用，电脑建议横屏浏览。",
       startSteps: [
   {
     "no": "01",
@@ -275,7 +275,7 @@ const copy = computed(() => language.value === 'zh'
   {
     "no": "02",
     "title": "建立暖暖档案",
-    "body": "按站内指引导入共鸣与衣橱数据，查看自己的收集进度；妆容图鉴和满进动画无需导入即可浏览。"
+    "body": "按站内指引导入共鸣与衣橱数据，查看自己的收集进度；个人衣橱、妆容图鉴和满进动画无需导入即可浏览。"
   },
   {
     "no": "03",
@@ -305,7 +305,7 @@ const copy = computed(() => language.value === 'zh'
   },
   {
     "q": "手机上可以使用哪些功能？",
-    "a": "手机可管理搭配码、家园方案和相机参数，查看共鸣记录、个人衣橱、妆容图鉴与满进动画；从顶部“工具”菜单可解析照片或代码、制作头像和查看抽卡吉时。相册目录管理、游戏搭配自动接收和专项清理需要支持目录授权的电脑浏览器。"
+    "a": "手机主页可查看角色资料，进入搭配码、家园方案、相机参数和暖暖档案，并查看数据迁移指引。解析照片或代码、制作头像和抽卡吉时，也可从顶部“工具”菜单打开。相册目录管理、游戏搭配自动接收和专项清理需要支持目录授权的电脑浏览器。"
   },
   {
     "q": "如何把电脑数据迁移到手机？",
@@ -321,7 +321,7 @@ const copy = computed(() => language.value === 'zh'
   },
   {
     "q": "为什么衣橱部件显示“未知”？",
-    "a": "星光小铺、服装商店、奇迹之冠、滚滚机与世界逸事等来源的拥有信息可能未包含在导入数据中，未识别到的部件显示为“未知”，不直接判定为未拥有。"
+    "a": "尚未导入衣橱数据时，收集状态显示为“未知”；导入后，部分来源的部件仍可能缺少拥有记录。“已拥有”和“未拥有”也可能有误，请以游戏内衣橱为准。"
   },
   {
     "q": "删除的照片能恢复吗？",
@@ -344,7 +344,7 @@ const copy = computed(() => language.value === 'zh'
     }
   : {
       nav: ['Home', 'Features', 'Usage guide', 'FAQ'],
-      eyebrow: 'INFINITY NIKKI · LOCAL ALBUM STUDIO',
+      eyebrow: 'INFINITY NIKKI · TOOLKIT',
       title: 'Keep every lovely\nmoment close.',
       heroBody: "NikkiCube (Nikki³) is a practical toolkit for Infinity Nikki players. Organize game photos, save outfits, home ideas and camera presets, track resonance, explore your wardrobe collection and browse the makeup catalog while keeping precious moments on your device.",
       useNow: 'Open the app', viewFeatures: 'Explore the features', heroNote: "Free to use · Local features need no sign-up · No download",
@@ -357,7 +357,7 @@ const copy = computed(() => language.value === 'zh'
       galleryBody: "Enjoy Nikki's beautiful photos, and let this site feel like a little travel album.",
       tutorialKicker: 'OUTFIT CODE · AUTO UPDATE',
       tutorialTitle: 'Set up automatic outfit-code updates in a few steps.',
-      tutorialBody: 'Authorize the current game folder once. Then create an outfit code in game and return to the website to import it. Only one code can be read at a time; return to read each code before generating the next one.',
+      tutorialBody: 'Authorize the game folder, then return to the website after generating each outfit code. Only the latest code can be read; past codes cannot be recovered in bulk.',
       tutorialSteps: [
         { no: '01', title: 'Authorize the game folder', body: 'On desktop, choose Authorize X6Game and select the game’s X6Game folder. Continue if already authorized.' },
         { no: '02', title: 'Select the outfit in game', body: 'Tap Share, choose the selection button at the bottom right of the outfit screenshot, adjust the frame, and confirm.' },
@@ -367,13 +367,13 @@ const copy = computed(() => language.value === 'zh'
       tutorialImageAlt: 'Three in-game screenshots showing how to select an outfit image before generating its outfit code.',
       tutorialImageCaption: 'In-game selection and outfit-code steps',
       tutorialImageOpen: 'Open the full tutorial image',
-      tutorialAppLink: 'Open the album tool',
+      tutorialAppLink: 'Open NikkiCube toolkit',
       artPortrait: 'Infinity Nikki in-game photo', artRatioPortrait: 'Suggested 16:10 landscape original',
       galleryLabel: 'Infinity Nikki photo carousel', gallerySlide: (index: number) => `Image ${index} of ${gallerySlideCount}`,
       galleryControlsLabel: 'Gallery controls', galleryPrevious: 'Previous photo', galleryNext: 'Next photo',
       galleryPause: 'Pause autoplay', galleryPlay: 'Resume autoplay', galleryMotionOff: 'Autoplay is off because reduced motion is enabled',
       startKicker: 'USAGE GUIDE', startTitle: 'Find the right way to get started.',
-      startBody: "Album management requires desktop folder access; outfit codes, home schemes, camera presets and Nikki Archive work directly on desktop and mobile.",
+      startBody: "Album management requires desktop folder access; outfit codes, home schemes, camera presets and Nikki Archive work directly on desktop and mobile. Use portrait on phones and tablets, and landscape on computers.",
       startSteps: [
   {
     "no": "01",
@@ -383,7 +383,7 @@ const copy = computed(() => language.value === 'zh'
   {
     "no": "02",
     "title": "Build your Nikki Archive",
-    "body": "Follow the in-app guide to import resonance and wardrobe data. Makeup and evolution animations can be browsed without an import."
+    "body": "Follow the in-app guide to import resonance and wardrobe data. Wardrobe, makeup and evolution animations can be browsed without an import."
   },
   {
     "no": "03",
@@ -412,7 +412,7 @@ const copy = computed(() => language.value === 'zh'
   },
   {
     "q": "Which features work on a phone?",
-    "a": "Manage outfit codes, home schemes and camera presets, and browse resonance, wardrobe, makeup and evolution animations. The top Tools menu offers photo/code parsers, avatar creation and lucky times. Folder-based albums, automatic game outfit imports and targeted cleanup require a desktop browser with folder access."
+    "a": "The mobile home page shows your character profile, shortcuts to outfits, home schemes, camera presets and Nikki Archive, plus data transfer guidance. Photo/code parsers, avatar creation and lucky times are also available in the top Tools menu. Folder-based albums, automatic game outfit imports and targeted cleanup require a desktop browser with folder access."
   },
   {
     "q": "How do I move desktop data to my phone?",
@@ -428,7 +428,7 @@ const copy = computed(() => language.value === 'zh'
   },
   {
     "q": "Why do some wardrobe pieces show Unknown?",
-    "a": "Ownership data from sources such as Starlit Shop, clothing shops, Mira Crown, Surprise-O-Matic and world quests may be absent from the import. Unrecognized pieces show Unknown instead of being assumed unowned."
+    "a": "Collection status is Unknown before importing wardrobe data. After importing, ownership records may still be missing for some sources. Owned and Not owned may also be inaccurate; check your in-game wardrobe."
   },
   {
     "q": "Can I restore deleted photos?",

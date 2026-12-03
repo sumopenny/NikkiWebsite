@@ -45,24 +45,24 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Start with a view you love"
         },
         "body": {
-          "zh": "电脑端新增桌面首页，搭配喜欢的壁纸，从导航进入日常使用的各个模块。",
+          "zh": "电脑端提供桌面首页，搭配喜欢的壁纸，从导航进入日常使用的各个模块。",
           "en": "The desktop home brings your favorite wallpaper and everyday modules together."
         },
         "points": {
           "zh": [
-            "更换主页壁纸，保留个人偏好",
+            "最多保存 10 张自定义壁纸，支持选择、拖入或粘贴图片",
             "水波效果可按喜好开关",
             "查看自动备份提醒，及时处理异常"
           ],
           "en": [
-            "Change your home wallpaper and remember your preference",
+            "Save up to 10 custom wallpapers by choosing, dragging in or pasting photos",
             "Turn the water effect on or off",
             "Check automatic backup reminders and issues"
           ]
         },
         "note": {
-          "zh": "",
-          "en": ""
+          "zh": "勾选至少两张壁纸即可自动轮换，间隔可设为 1–10 秒。",
+          "en": "Select at least two wallpapers to rotate automatically every 1–10 seconds."
         },
         "image": "/images/screenshots/desktop-home.webp",
         "alt": {
@@ -75,12 +75,12 @@ export const showcaseCategories: ShowcaseCategory[] = [
         },
         "schematicItems": {
           "zh": [
-            "更换主页壁纸，保留个人偏好",
+            "最多保存 10 张自定义壁纸，支持选择、拖入或粘贴图片",
             "水波效果可按喜好开关",
             "查看自动备份提醒，及时处理异常"
           ],
           "en": [
-            "Change your home wallpaper and remember your preference",
+            "Save up to 10 custom wallpapers by choosing, dragging in or pasting photos",
             "Turn the water effect on or off",
             "Check automatic backup reminders and issues"
           ]
@@ -101,19 +101,19 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Your character, right here"
         },
         "body": {
-          "zh": "在游戏相册中查看角色资料，并为本站显示的角色头像选择喜欢的头像框。",
-          "en": "View character details in the game album and choose a frame for the avatar displayed in this app."
+          "zh": "电脑端在游戏相册中查看角色资料；手机端可在主页输入 UID 查询，并选择喜欢的头像框。",
+          "en": "View character details in the game album on desktop, or enter your UID on the mobile home page. Choose a frame for your avatar."
         },
         "points": {
           "zh": [
             "查看昵称、UID、等级与角色时间信息",
             "从角色资料进入头像框预览",
-            "应用喜欢的头像框，保留现有角色头像"
+            "应用喜欢的头像框，也可下载保存头像"
           ],
           "en": [
             "View nickname, UID, level and character dates",
             "Preview frames from the character profile",
-            "Apply a frame while keeping the character avatar"
+            "Apply your favorite frame or download the framed avatar"
           ]
         },
         "note": {
@@ -133,12 +133,12 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "zh": [
             "查看昵称、UID、等级与角色时间信息",
             "从角色资料进入头像框预览",
-            "应用喜欢的头像框，保留现有角色头像"
+            "应用喜欢的头像框，也可下载保存头像"
           ],
           "en": [
             "View nickname, UID, level and character dates",
             "Preview frames from the character profile",
-            "Apply a frame while keeping the character avatar"
+            "Apply your favorite frame or download the framed avatar"
           ]
         }
       }
@@ -794,12 +794,12 @@ export const showcaseCategories: ShowcaseCategory[] = [
         },
         "points": {
           "zh": [
-            "解析部件名称、类型与妆容",
+            "查看服饰、妆容与部件染色条件",
             "从方案卡片或工具菜单打开",
             "已成功解析的搭配码会在本地缓存"
           ],
           "en": [
-            "View part names, types and makeup",
+            "View clothing, makeup and dye requirements on piece cards",
             "Open from a scheme card or the tools menu",
             "Reuse successfully parsed codes from local cache"
           ]
@@ -819,12 +819,12 @@ export const showcaseCategories: ShowcaseCategory[] = [
         },
         "schematicItems": {
           "zh": [
-            "解析部件名称、类型与妆容",
+            "查看服饰、妆容与部件染色条件",
             "从方案卡片或工具菜单打开",
             "已成功解析的搭配码会在本地缓存"
           ],
           "en": [
-            "Clothing parts",
+            "Clothing and dye requirements",
             "Makeup",
             "Local cache"
           ]
@@ -897,8 +897,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Look closer at outfits, evolution and dyes"
         },
         "body": {
-          "zh": "点击解析结果里的部件图片，查看所属套装、进化状态与染色信息。",
-          "en": "Select a parsed part image to inspect its outfit relationship, evolution and dye information."
+          "zh": "点击部件图片，查看套装、进化与染色信息；自定义饰品还可查看缩放、位移和旋转参数。",
+          "en": "Select a piece to view its set, evolution and dye details. Customized accessories also show scale, position and rotation values."
         },
         "points": {
           "zh": [
@@ -917,8 +917,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           ]
         },
         "note": {
-          "zh": "没有实际染色时，详情会隐藏染色区域。",
-          "en": "Dye details are hidden when no actual dye is applied."
+          "zh": "未染色时隐藏染色区域；自定义饰品参数请以游戏内结果为准。",
+          "en": "Dye regions are hidden when unused. Check customized accessory values against the in-game results."
         },
         "image": "/images/screenshots/outfit-parts.webp",
         "alt": {
@@ -1317,17 +1317,17 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Parse a photo or a parameter code"
         },
         "body": {
-          "zh": "工具菜单集中提供本地原图上传、相机参数输入和搭配码输入。",
-          "en": "The tools menu combines local image upload, camera parameter input and outfit code input."
+          "zh": "在工具菜单中选择游戏原图，或输入相机参数码、搭配码进行解析。",
+          "en": "Choose an original game photo or enter a camera or outfit code from the tools menu."
         },
         "points": {
           "zh": [
-            "电脑或手机上传单张本地游戏原图",
+            "电脑或手机选择单张游戏原图，本地解析，无需上传",
             "直接输入相机参数进行解析",
             "搭配码解析复用同一结果窗口"
           ],
           "en": [
-            "Upload a single local original on a computer or phone",
+            "Choose an original game photo on desktop or mobile and parse it locally, without uploading",
             "Enter camera parameters directly",
             "Reuse the same outfit-code results dialog"
           ]
@@ -1347,12 +1347,12 @@ export const showcaseCategories: ShowcaseCategory[] = [
         },
         "schematicItems": {
           "zh": [
-            "上传原图",
+            "选择游戏原图",
             "相机参数",
             "搭配码"
           ],
           "en": [
-            "Upload original",
+            "Choose original photo",
             "Camera parameters",
             "Outfit code"
           ]
@@ -1459,8 +1459,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           ]
         },
         "note": {
-          "zh": "部分来源的拥有信息可能未包含在导入数据中，未识别到的部件显示为“未知”。",
-          "en": "Some sources may lack ownership data in the import; unrecognized pieces are shown as Unknown."
+          "zh": "收集情况根据导入数据推算，可能遗漏或误判，散件及进化／焕新形态也可能识别不全，请以游戏内衣橱为准。",
+          "en": "Collection status is estimated from imported data and may be incomplete or incorrect, including individual pieces and evolved or glow-up forms. Check your in-game wardrobe for accuracy."
         },
         "image": "/images/screenshots/wardrobe.webp",
         "alt": {
@@ -1515,8 +1515,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           ]
         },
         "note": {
-          "zh": "部分来源的拥有信息可能未包含在导入数据中，未识别到的部件显示为“未知”。",
-          "en": "Some sources may lack ownership data in the import; unrecognized pieces are shown as Unknown."
+          "zh": "收集情况根据导入数据推算，可能遗漏或误判，散件及进化／焕新形态也可能识别不全，请以游戏内衣橱为准。",
+          "en": "Collection status is estimated from imported data and may be incomplete or incorrect, including individual pieces and evolved or glow-up forms. Check your in-game wardrobe for accuracy."
         },
         "image": "/images/screenshots/wardrobe-items.webp",
         "alt": {
@@ -2089,8 +2089,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           ]
         },
         "note": {
-          "zh": "PNG 导出为静态图片；从角色资料的“切换头像框”进入时，可将选择应用到本站角色头像。",
-          "en": "PNG exports are still images. Open Change avatar frame from your character profile to apply a frame to the profile shown in this app."
+          "zh": "导出为静态 PNG 图片；从角色资料进入时，也可应用头像框或下载头像。",
+          "en": "Exports are still PNG images. From your character profile, you can also apply a frame or download the avatar."
         },
         "image": "/images/screenshots/avatar-simulator.webp",
         "alt": {
@@ -2191,13 +2191,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "points": {
           "zh": [
             "日期、时段、面朝方位与需避开生肖参考",
-            "通过工具菜单直接打开",
-            "适合与共鸣记录分开查看"
+            "通过工具菜单直接打开"
           ],
           "en": [
             "Reference dates, times, facing directions and zodiac signs to avoid",
-            "Open directly from the tools menu",
-            "Keep this separate from actual resonance records"
+            "Open directly from the tools menu"
           ]
         },
         "note": {
@@ -2216,13 +2214,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "schematicItems": {
           "zh": [
             "日期、时段、面朝方位与需避开生肖参考",
-            "通过工具菜单直接打开",
-            "适合与共鸣记录分开查看"
+            "通过工具菜单直接打开"
           ],
           "en": [
-            "Dates",
-            "Time windows",
-            "Facing direction"
+            "Dates, times, facing directions and zodiac signs to avoid",
+            "Open from the tools menu"
           ]
         }
       },
@@ -2333,8 +2329,8 @@ export const showcaseSupport = {
         "en": "Album access and view settings"
       },
       "body": {
-        "zh": "切换或恢复相册路径、授权 X6Game；主题支持跟随系统，可调整材质、手机导航布局、照片比例及档案背景，并记住上次使用的模块。",
-        "en": "Switch or restore album access and authorize X6Game. Follow the system theme, choose materials, mobile navigation, photo ratios and archive backgrounds, and return to the last module."
+        "zh": "切换或恢复相册路径、授权 X6Game；主题支持跟随系统，可调整材质、手机导航布局、照片比例及档案背景。收藏模块网址，下次可直接进入；刷新后仍停留在当前页面。",
+        "en": "Switch or restore album access and authorize X6Game. Follow the system theme and choose materials, mobile navigation, photo ratios and archive backgrounds. Bookmark a module to open it directly; refreshing keeps the current page."
       }
     },
     {
@@ -2343,8 +2339,8 @@ export const showcaseSupport = {
         "en": "Mobile tools menu"
       },
       "body": {
-        "zh": "参数/搭配码解析、头像模拟器和抽卡吉时统一从顶部“工具”菜单进入。",
-        "en": "Open photo/code parsers, the avatar simulator and lucky times from the top Tools menu."
+        "zh": "参数/搭配码解析、头像模拟器和抽卡吉时，可从手机主页或顶部“工具”菜单进入。",
+        "en": "Open photo/code parsers, the avatar simulator and lucky times from the mobile home page or the top Tools menu."
       }
     },
     {
