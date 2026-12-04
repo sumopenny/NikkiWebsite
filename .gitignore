@@ -7,3 +7,5 @@ Thumbs.db
 
 public/images/optimized/
 src/data/imageManifest.json
+
+.tools/

@@ -4,7 +4,9 @@
 
 ## 本地预览
 
-要求 Windows 与 Node.js 22.14.0（与 .node-version 一致）。双击项目根目录的 `Start-Website.bat`，首次运行会安装依赖并打开本地网站；默认使用 `http://localhost:5180`，端口被占用时会自动选择 5181–5190 中的空闲端口。也可以在终端运行：
+双击项目根目录的 `Start-Website.bat`。启动器先检查 `.node-version` 指定的 Node.js 22.14.0 与 npm；缺失或版本不匹配时，从 Node.js 官网下载并校验 SHA-256，安装到项目内 `.tools/`，不修改全局环境。然后检查依赖文件指纹、缺失包与版本差异，需要时执行 `npm ci --include=dev` 并复核；检查失败则停止启动。默认使用 `http://127.0.0.1:5180`，端口被占用时自动选择 5181–5190，服务启动成功后才打开浏览器。首次准备环境需要联网；之后检查通过即可直接启动。可运行 `Start-Website.bat --check` 只准备环境、不启动服务。
+
+已安装 Node.js 22.14.0 时，也可以在终端运行：
 
 ```powershell
 npm install
@@ -34,7 +36,7 @@ npm run preview
 
 官网主网址为 `https://nikki3.pages.dev/`，在线工具仍为 `https://nikkicube.pages.dev/`。首页标题与介绍使用“暖立方（Nikki³）”“无限暖暖相册管理”“无限暖暖共鸣记录”等真实品牌与功能名称。
 
-`npm run build` 在类型检查和前端打包后，使用同一套 Vue 组件预渲染中文首页；发布目录仍为 `dist`，无需服务器或新增依赖。原始 HTML 包含介绍、默认功能预览、使用指南与常见问题，浏览器接管后保留语言、主题、分类切换和截图预览。正文初始可见，入场保留位移、取消从全透明开始；轮播和其他交互动效保留。已保存的语言偏好在接管后恢复。预渲染失败会终止构建，临时模块位于忽略的 `.verify/prerender/`，不会发布。
+`npm run build` 在类型检查、行为测试和前端打包后，使用同一套 Vue 组件预渲染中文首页；发布目录仍为 `dist`，无需服务器或新增依赖。原始 HTML 包含介绍、默认功能预览、使用指南与常见问题，浏览器接管后保留语言、主题、分类切换和截图预览。正文初始可见，入场保留位移、取消从全透明开始；轮播和其他交互动效保留。已保存的语言偏好在接管后恢复。预渲染失败会终止构建，临时模块位于忽略的 `.verify/prerender/`，不会发布。
 
 首页声明自身 canonical；`public/robots.txt` 引用仅列首页的 `public/sitemap.xml`。更换官网域名时同步更新 `index.html` 和这两个文件。无需主动提交也允许抓取，但收录和排名不作保证；公开项目中的官网链接有助于发现页面。部署后确认首页源代码含介绍、`/robots.txt` 与 `/sitemap.xml` 返回正确内容，并检查国内访问情况。此项目不会修改工具站的 canonical。
 
@@ -45,7 +47,7 @@ npm run preview
 - 教程图为 `images/auto-update-outfit-code.webp`，保留原始纵向比例，支持打开完整图片。
 - 品牌图标位于 `public/images/brand-mark.png`，浏览器图标位于 `public/favicon.ico` 与 `public/favicon.svg`。
 - 原始 JPEG/JPG 可选归档在 `images/originals/`。安装 Python 与 Pillow 后，可使用 `python scripts/convert_webp.py` 转成源 WebP；归档文件不发布。
-- 命名与替换步骤详见 [图片素材说明](images/README.md)。更换图片格式需要同时调整路径、构建脚本和预加载配置，不能只修改 `IMAGE_EXT`。
+- 命名与替换步骤详见 [图片素材说明](images/README.md)。更换图片格式需要同时调整路径、构建脚本和预加载配置，不能只修改文件后缀。
 
 ## 页面内容
 
@@ -72,11 +74,11 @@ npm run preview
 1. 替换 `images/` 中的源 WebP，运行 `npm run dev` 或 `npm run build`。开发服务器运行期间替换图片后，也需要重新启动以生成清单。
 2. `scripts/prepare-images.mjs` 生成原尺寸及最多 960px 宽的图片，输出到 `public/images/optimized/`；地址取最终文件内容的哈希。源图、压缩参数或编码结果变化时，对应地址随之更新。宽度不超过 960px 的图片直接复用原尺寸文件。
 3. `src/data/imageManifest.json` 是自动生成的路径清单。不要手工修改它或 `optimized/`；它们不提交到 Git。
-4. 首屏探测最多两个并发，前两张优先加载；功能截图在首屏可展示后最多五个后台并发，优先预加载各分类首图，再加载全部分类截图；慢速网络仅预加载当前分类。缺图根据构建清单跳过。画廊接近视口 600px 时加载当前及后续四张，教程图使用懒加载。浏览器按宽度和像素密度选择尺寸，放大截图使用原尺寸。
+4. 首屏探测最多两个并发，前两张优先加载；功能截图在首屏可展示后最多五个后台并发，优先预加载各分类首图，再加载全部分类截图；慢速网络仅预加载当前分类。缺图根据构建清单跳过。画廊接近视口 600px 时加载当前及后续四张，教程图使用懒加载。浏览器按宽度和像素密度选择尺寸，放大截图在打开弹窗后请求原尺寸；失败时保留已加载缩略图，下次打开可重试。图片队列每次加载超时为 10 秒，最多自动重试一次。
 5. `dist` 只包含公开资源和生成图片，不包含 `images/` 源图。`/images/*`（含 optimized）统一缓存 7 天；JS/CSS 构建产物按内容哈希长期缓存。
-6. 构建后运行 `node scripts/verify-image-loading.mjs`，验证加载队列、输出内容哈希、尺寸、部署引用、源图排除和图片缓存配置。
+6. 构建后运行 `node scripts/verify-image-loading.mjs`，验证输出内容哈希、尺寸、部署引用、源图排除和图片缓存配置。
 
-`node scripts/verify-hero-timing.mjs` 验证首屏切换时序，包括图片提前或延迟就绪、仅有一张、暂停恢复及旧图片加载事件。
+`npm test` 直接导入轮播与图片队列模块，并挂载 Vue 组件验证主题恢复、图片失败与重试、弹窗按需加载、计时暂停恢复及点赞超时回退。`npm run check:types` 同时检查前端与 Pages Function。
 
 构建校验：npm run build 会自动执行图片部署与轮播时序校验，失败即终止。图片增量缓存位于 .verify/image-cache.json；首次构建、源图或编码器变化、缓存缺失或损坏时重新生成，重复构建复用未变化的缩略图。云端未保留缓存时仍可完整构建。Cloudflare 构建环境请保持 Node 22.14.0；后台显式设置的 NODE_VERSION 也需一致。
 
@@ -90,4 +92,4 @@ npm run preview
 
 顶栏调用官网同源 `/api/like`。`functions/api/like.ts` 通过 `DB` 直接读写工具集现有 `wxnn-likes` 数据库的 `like_counter` 表（`id=1`）。`wrangler.toml` 已配置同一数据库 ID，不创建新库、不执行迁移、不重置计数，也不依赖工具集网站或跨域配置。
 
-发布时需从项目根目录包含 `functions/` 和 `wrangler.toml`，不能只上传 `dist` 静态文件；部署后确认 Pages 的 `DB` 绑定。`public/_routes.json` 仅让 `/api/like` 进入函数，其余资源保持静态。本地启动脚本、`npm run dev` 和 `npm run preview` 会将 `/api/like` 代理到工具集现有接口，读取并修改同一线上计数，无需 Cloudflare 登录。生产官网仍由自身 Function 直连 D1。GitHub Pages 不运行 Pages Functions，接口不可用时按钮自动隐藏。点赞请求失败时回退本次计数。
+发布时需从项目根目录包含 `functions/` 和 `wrangler.toml`，不能只上传 `dist` 静态文件；部署后确认 Pages 的 `DB` 绑定。`public/_routes.json` 仅让 `/api/like` 进入函数，其余资源保持静态。本地启动脚本、`npm run dev` 和 `npm run preview` 会将 `/api/like` 代理到工具集现有接口，读取并修改同一线上计数，无需 Cloudflare 登录。生产官网仍由自身 Function 直连 D1。GitHub Pages 不运行 Pages Functions，接口不可用时按钮自动隐藏。点赞请求（含响应体读取）超时为 10 秒；失败回退本次乐观计数并继续后续队列，不自动重试 POST。最多积压 50 次，卸载时取消未完成请求。

@@ -1,5 +1,5 @@
 :root {
-  font-family: Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-family: "DM Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   color: #392d35;
   background: #fffaf6;
   font-synthesis: none;
@@ -29,7 +29,7 @@
   /*
    * --hero-fade 控制新图淡入，--hero-fade-scale 控制缩放并决定旧图保留时长。
    * 保留时长应不短于淡入时长，避免新图尚未显示完整时旧图已移除。
-   * App.vue 的 HERO_SLIDE_INTERVAL（2000ms）控制切图间隔。
+   * useHeroCarousel.ts 的 HERO_SLIDE_INTERVAL（2000ms）控制切图间隔。
    */
   --hero-fade: 0.45s;
   --hero-fade-scale: 0.6s;
@@ -405,9 +405,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .footer-links a { display: inline-flex; align-items: center; gap: 5px; transition: color .2s ease; }
 .footer-links a:hover { color: var(--accent-deep); }
 
-.lightbox { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 52px; background: rgba(13, 10, 20, .9); backdrop-filter: blur(10px); }
-.lightbox > img { display: block; width: auto; height: auto; max-width: min(1200px, calc(100vw - 104px)); max-height: calc(100vh - 104px); border: 1px solid rgba(255,255,255,.18); border-radius: 4px; object-fit: contain; box-shadow: 0 20px 90px rgba(0,0,0,.5); }
-.lightbox-close { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; }
 .mobile-nav-enter-active, .mobile-nav-leave-active { transition: opacity .2s ease, transform .2s ease; }
 .mobile-nav-enter-from, .mobile-nav-leave-to { transform: translateY(-8px); opacity: 0; }
 
@@ -563,9 +560,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
   .footer-bottom { gap: 11px 15px; font-size: 10px; }
   .footer-bottom > span:nth-child(2) { flex-basis: 100%; order: 2; }
   .footer-links { flex: 1; justify-content: flex-end; gap: 10px; }
-  .lightbox { padding: 14px; }
-  .lightbox > img { max-width: calc(100vw - 28px); max-height: calc(100vh - 28px); }
-  .lightbox-close { top: 10px; right: 10px; }
 }
 
 @media (max-width: 380px) {

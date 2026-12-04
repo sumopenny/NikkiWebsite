@@ -4,20 +4,19 @@ export type CategoryId = 'desktop' | 'album' | 'outfit' | 'home' | 'camera' | 'r
 export interface ShowcaseView {
   id: string
   label: LocalizedText
-  caption: LocalizedText
+  caption?: LocalizedText
   title: LocalizedText
   body: LocalizedText
   points: Record<Language, string[]>
   note: LocalizedText
   image: string | null
   alt: LocalizedText
-  schematicTitle: LocalizedText
-  schematicItems: Record<Language, string[]>
+  schematicTitle?: LocalizedText
+  schematicItems?: Record<Language, string[]>
 }
 export interface ShowcaseCategory {
   id: CategoryId
   label: LocalizedText
-  eyebrow: string
   views: ShowcaseView[]
 }
 
@@ -28,15 +27,10 @@ export const showcaseCategories: ShowcaseCategory[] = [
       "zh": "桌面首页",
       "en": "Desktop home"
     },
-    "eyebrow": "DESKTOP HOME",
     "views": [
       {
         "id": "desktop-home",
         "label": {
-          "zh": "壁纸与入口",
-          "en": "Wallpaper and shortcuts"
-        },
-        "caption": {
           "zh": "壁纸与入口",
           "en": "Wallpaper and shortcuts"
         },
@@ -68,31 +62,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "壁纸与入口界面截图",
           "en": "Wallpaper and shortcuts interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "打开暖立方，先遇见喜欢的风景",
-          "en": "Start with a view you love"
-        },
-        "schematicItems": {
-          "zh": [
-            "最多保存 10 张自定义壁纸，支持选择、拖入或粘贴图片",
-            "水波效果可按喜好开关",
-            "查看自动备份提醒，及时处理异常"
-          ],
-          "en": [
-            "Save up to 10 custom wallpapers by choosing, dragging in or pasting photos",
-            "Turn the water effect on or off",
-            "Check automatic backup reminders and issues"
-          ]
         }
       },
       {
         "id": "character-profile",
         "label": {
-          "zh": "角色资料",
-          "en": "Character profile"
-        },
-        "caption": {
           "zh": "角色资料",
           "en": "Character profile"
         },
@@ -124,22 +98,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "角色资料界面截图",
           "en": "Character profile interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "熟悉的角色，也在这里",
-          "en": "Your character, right here"
-        },
-        "schematicItems": {
-          "zh": [
-            "查看昵称、UID、等级与角色时间信息",
-            "从角色资料进入头像框预览",
-            "应用喜欢的头像框，也可下载保存头像"
-          ],
-          "en": [
-            "View nickname, UID, level and character dates",
-            "Preview frames from the character profile",
-            "Apply your favorite frame or download the framed avatar"
-          ]
         }
       }
     ]
@@ -150,7 +108,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       "zh": "相册管理",
       "en": "Album"
     },
-    "eyebrow": "ALBUM",
     "views": [
       {
         "id": "album-entry",
@@ -190,22 +147,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "相册打开入口：授权游戏目录、独立相册和兼容只读模式",
           "en": "Album entry with game folder, separate album and read-only options"
-        },
-        "schematicTitle": {
-          "zh": "打开你的暖暖相册",
-          "en": "Open your Nikki album"
-        },
-        "schematicItems": {
-          "zh": [
-            "授权 X6Game，自动查找大喵高画质相册",
-            "单独存放的照片可用“打开独立相册”",
-            "普通授权失败时可尝试兼容只读模式"
-          ],
-          "en": [
-            "Authorize X6Game to find the high-quality game album",
-            "Open a separate album for photos saved elsewhere",
-            "Try read-only compatibility mode if normal access fails"
-          ]
         }
       },
       {
@@ -246,22 +187,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "相册时间轴界面截图",
           "en": "Album timeline interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "按时间，找回那一刻",
-          "en": "Find that moment by date"
-        },
-        "schematicItems": {
-          "zh": [
-            "折叠日期分组，快速跳转",
-            "搜索文件名和照片备注",
-            "多种缩略图比例；单击预览，点击右下角圆圈多选"
-          ],
-          "en": [
-            "Collapse date groups and jump to a date",
-            "Search photo filenames and notes",
-            "Multiple thumbnail ratios; click to preview or use the bottom-right circle to select"
-          ]
         }
       },
       {
@@ -302,10 +227,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "相册动作轴界面截图",
           "en": "Album action groups interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "按动作，发现相册里的灵感",
-          "en": "Find inspiration by photo pose"
         },
         "schematicItems": {
           "zh": [
@@ -360,33 +281,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "照片参数解析界面截图",
           "en": "Photo parameter parser interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "把拍摄参数，也看明白",
-          "en": "Understand the settings behind a photo"
-        },
-        "schematicItems": {
-          "zh": [
-            "拍摄时间、天气、风力、风向、焦距、缩放和光圈",
-            "画面调节、动作播放进度、灯光与滤镜",
-            "读取可导入游戏的相机参数",
-            "收藏喜欢的相机参数"
-          ],
-          "en": [
-            "Capture time, weather, wind strength and direction, focal length, zoom and aperture",
-            "Image adjustments, pose playback progress, lighting and filters",
-            "Read camera codes that can be imported into the game",
-            "Save favorite camera parameters"
-          ]
         }
       },
       {
         "id": "photo-share-portrait",
         "label": {
-          "zh": "竖版照片分享图",
-          "en": "Portrait share card"
-        },
-        "caption": {
           "zh": "竖版照片分享图",
           "en": "Portrait share card"
         },
@@ -416,29 +315,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "竖幅人像旁展示穿搭部件，底部附相机参数码。",
           "en": "Outfit parts appear beside the portrait, with the camera code below."
-        },
-        "schematicTitle": {
-          "zh": "竖版照片分享图",
-          "en": "Portrait share card"
-        },
-        "schematicItems": {
-          "zh": [
-            "可选图片参数、穿搭部件和相机参数码",
-            "分享预览支持缩放至 400% 与拖动查看"
-          ],
-          "en": [
-            "Choose photo settings, outfit parts and camera code",
-            "Zoom the share preview up to 400% and drag to inspect it"
-          ]
         }
       },
       {
         "id": "photo-share-landscape",
         "label": {
-          "zh": "横版照片分享图",
-          "en": "Landscape share card"
-        },
-        "caption": {
           "zh": "横版照片分享图",
           "en": "Landscape share card"
         },
@@ -468,20 +349,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "横幅照片下方展示拍摄参数，右侧列出穿搭部件。",
           "en": "Shooting settings sit below the landscape photo, with outfit parts alongside."
-        },
-        "schematicTitle": {
-          "zh": "横版照片分享图",
-          "en": "Landscape share card"
-        },
-        "schematicItems": {
-          "zh": [
-            "可选图片参数、穿搭部件和相机参数码",
-            "分享预览支持缩放至 400% 与拖动查看"
-          ],
-          "en": [
-            "Choose photo settings, outfit parts and camera code",
-            "Zoom the share preview up to 400% and drag to inspect it"
-          ]
         }
       },
       {
@@ -522,22 +389,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "照片大图预览界面截图",
           "en": "Full-size photo preview interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "放大看看，每一处细节",
-          "en": "Take a closer look at every detail"
-        },
-        "schematicItems": {
-          "zh": [
-            "支持 50%–400% 缩放与滚轮缩放",
-            "放大后拖动，左右方向键翻页",
-            "预览中可解析照片参数或删除照片"
-          ],
-          "en": [
-            "Zoom from 50% to 400%, including mouse-wheel zoom",
-            "Drag when enlarged and browse with arrow keys",
-            "Parse photo parameters or delete photos from the preview"
-          ]
         }
       },
       {
@@ -578,22 +429,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "照片收藏与备注功能示意",
           "en": "Photo favorites and notes feature illustration"
-        },
-        "schematicTitle": {
-          "zh": "喜欢的照片，随时找得到",
-          "en": "Keep favorite moments within reach"
-        },
-        "schematicItems": {
-          "zh": [
-            "爱心收藏与独立收藏夹",
-            "照片备注最多 15 个字符",
-            "支持批量收藏，搜索文件名与备注"
-          ],
-          "en": [
-            "Heart favorites and a dedicated favorites view",
-            "Photo notes up to 15 characters",
-            "Batch favorites and filename or note search"
-          ]
         }
       },
       {
@@ -660,7 +495,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       "zh": "搭配码",
       "en": "Outfit codes"
     },
-    "eyebrow": "OUTFIT",
     "views": [
       {
         "id": "outfit-library",
@@ -700,10 +534,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "搭配方案管理界面截图",
           "en": "Outfit scheme library interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "把喜欢的搭配，也收好",
-          "en": "Keep your favorite outfits together"
         },
         "schematicItems": {
           "zh": [
@@ -756,22 +586,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "搭配方案编辑界面截图",
           "en": "Outfit scheme editor interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "图片、搭配码和标签，一起整理",
-          "en": "Organize images, codes and tags together"
-        },
-        "schematicItems": {
-          "zh": [
-            "本地保存图片与搭配码，任选其一即可保存",
-            "为方案设置标签、简短备注及来源链接",
-            "粘贴原帖分享文本自动提取网址，从卡片打开原帖"
-          ],
-          "en": [
-            "Save locally with an image, an outfit code, or both",
-            "Add a tag, a short note and a source link",
-            "Extract a URL from shared post text and revisit the post from its card"
-          ]
         }
       },
       {
@@ -813,10 +627,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "zh": "搭配码解析界面界面截图",
           "en": "Outfit code parser interface screenshot"
         },
-        "schematicTitle": {
-          "zh": "从搭配码，找到每个部件",
-          "en": "Identify every part from an outfit code"
-        },
         "schematicItems": {
           "zh": [
             "查看服饰、妆容与部件染色条件",
@@ -833,10 +643,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       {
         "id": "outfit-code-share",
         "label": {
-          "zh": "搭配码分享图",
-          "en": "Outfit share card"
-        },
-        "caption": {
           "zh": "搭配码分享图",
           "en": "Outfit share card"
         },
@@ -866,20 +672,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "将搭配库中的配图与对应搭配码生成一张 9:16 竖版分享卡。",
           "en": "Export a 9:16 card with the saved outfit image and its code."
-        },
-        "schematicTitle": {
-          "zh": "搭配码分享图",
-          "en": "Outfit share card"
-        },
-        "schematicItems": {
-          "zh": [
-            "搭配库中需有对应图片",
-            "分享预览支持缩放至 400% 与拖动查看"
-          ],
-          "en": [
-            "Requires a saved outfit image",
-            "Zoom the share preview up to 400% and drag to inspect it"
-          ]
         }
       },
       {
@@ -924,35 +716,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "搭配码部件与染色详情界面截图",
           "en": "Outfit part and dye details interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "套装、进化与染色，继续看清楚",
-          "en": "Look closer at outfits, evolution and dyes"
-        },
-        "schematicItems": {
-          "zh": [
-            "所属套装与套装图片",
-            "进化或焕新状态、可染条件",
-            "实际染色的区域、染色盘与色号",
-            "点击“所属套装”旁的跳转图标，打开套装详情",
-            "妆容部件显示对应全妆名称，并可跳转查看"
-          ],
-          "en": [
-            "Related outfit and outfit image",
-            "Evolution or renewal state and dye requirements",
-            "Applied dye regions, palettes and color codes",
-            "Click the link icon beside the outfit name to open outfit details",
-            "View the related full makeup name and open its details"
-          ]
         }
       },
       {
         "id": "outfit-summary",
         "label": {
-          "zh": "搭配总结",
-          "en": "Outfit summary"
-        },
-        "caption": {
           "zh": "搭配总结",
           "en": "Outfit summary"
         },
@@ -984,22 +752,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "搭配总结",
           "en": "Outfit summary"
-        },
-        "schematicTitle": {
-          "zh": "看看你的搭配偏好",
-          "en": "Discover your outfit favorites"
-        },
-        "schematicItems": {
-          "zh": [
-            "查看每月收藏趋势与搭配码解析进度",
-            "点击标签找到对应搭配",
-            "查看服装与妆容排行及出现占比"
-          ],
-          "en": [
-            "Review monthly collection trends and parsing progress",
-            "Open outfits from their tags",
-            "See clothing and makeup rankings with usage shares"
-          ]
         }
       },
       {
@@ -1066,7 +818,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       "zh": "家园方案",
       "en": "Home schemes"
     },
-    "eyebrow": "HOME SCHEMES",
     "views": [
       {
         "id": "home-plan",
@@ -1106,10 +857,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "家园码与组合码方案界面截图",
           "en": "Home and combination schemes interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "把心仪的家园灵感，也留下",
-          "en": "Keep ideas for your dream home"
         },
         "schematicItems": {
           "zh": [
@@ -1162,10 +909,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "家园方案编辑与解析界面截图",
           "en": "Home scheme editor and parser interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "输入方案码，信息自动整理",
-          "en": "Enter a code and organize its details"
         },
         "schematicItems": {
           "zh": [
@@ -1244,7 +987,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       "zh": "相机参数",
       "en": "Camera presets"
     },
-    "eyebrow": "CAMERA PRESETS",
     "views": [
       {
         "id": "camera-favorites",
@@ -1284,22 +1026,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "相机参数界面截图",
           "en": "Camera parameter favorites interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "把喜欢的拍摄参数，也珍藏",
-          "en": "Keep your favorite camera presets"
-        },
-        "schematicItems": {
-          "zh": [
-            "设置名称、封面和标签，快速查找方案",
-            "复制参数码，在游戏相机中导入",
-            "电脑端支持拖入或 Ctrl+V 粘贴封面图片"
-          ],
-          "en": [
-            "Organize presets with names, covers and tags",
-            "Copy a parameter code to import into the game camera",
-            "Drag in or paste a cover image with Ctrl+V on desktop"
-          ]
         }
       },
       {
@@ -1366,7 +1092,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       "zh": "暖暖档案",
       "en": "Nikki Archive"
     },
-    "eyebrow": "NIKKI ARCHIVE",
     "views": [
       {
         "id": "resonance-records",
@@ -1408,33 +1133,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "共鸣记录套装列表界面截图",
           "en": "Resonance records outfit list interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "每一次共鸣，都有迹可循",
-          "en": "Keep track of every resonance"
-        },
-        "schematicItems": {
-          "zh": [
-            "按卡池排序，按四星或五星筛选",
-            "电脑同时展示两套，手机切换第一套／第二套",
-            "点击套装图片或部件图片，打开对应详情",
-            "有对应妆容的套装可通过“查看妆容”打开详情"
-          ],
-          "en": [
-            "Sort banners and filter four-star or five-star outfits",
-            "View both sets on desktop; switch sets on mobile",
-            "Click outfit or piece images to open their details",
-            "Open related makeup details from outfits that have matching makeup"
-          ]
         }
       },
       {
         "id": "wardrobe-outfits",
         "label": {
-          "zh": "衣橱-套装",
-          "en": "Wardrobe - Outfits"
-        },
-        "caption": {
           "zh": "衣橱-套装",
           "en": "Wardrobe - Outfits"
         },
@@ -1466,31 +1169,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "衣橱-套装界面截图",
           "en": "Wardrobe - Outfits interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "按套装，查看衣橱收集进度",
-          "en": "Explore your collection by outfit"
-        },
-        "schematicItems": {
-          "zh": [
-            "按状态、星级、进化阶段、版本、风格、来源和标签筛选；可合并展示同系列形态",
-            "搜索套装，查看已集齐数量与收集进度",
-            "点击套装卡片打开套装详情"
-          ],
-          "en": [
-            "Filter by ownership, rarity, evolution, version, style, source and tags; group forms from the same family",
-            "Search outfits and review completed counts and collection progress",
-            "Click an outfit card to open outfit details"
-          ]
         }
       },
       {
         "id": "wardrobe-items",
         "label": {
-          "zh": "衣橱-部件",
-          "en": "Wardrobe - Pieces"
-        },
-        "caption": {
           "zh": "衣橱-部件",
           "en": "Wardrobe - Pieces"
         },
@@ -1522,31 +1205,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "衣橱-部件界面截图",
           "en": "Wardrobe - Pieces interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "每个部件，都能单独查找",
-          "en": "Find each clothing piece"
-        },
-        "schematicItems": {
-          "zh": [
-            "按部位、状态、星级、风格、来源等条件筛选",
-            "套装与部件分别保留筛选条件",
-            "点击部件卡片打开部件详情"
-          ],
-          "en": [
-            "Filter by category, ownership, rarity, style, source and more",
-            "Outfits and pieces retain separate filters",
-            "Click a piece card to open piece details"
-          ]
         }
       },
       {
         "id": "wardrobe-outfit-details",
         "label": {
-          "zh": "套装详情",
-          "en": "Outfit details"
-        },
-        "caption": {
           "zh": "套装详情",
           "en": "Outfit details"
         },
@@ -1580,33 +1243,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "套装详情界面截图",
           "en": "Outfit details interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "从一套搭配，看到每个部件",
-          "en": "Explore an outfit piece by piece"
-        },
-        "schematicItems": {
-          "zh": [
-            "查看套装信息与部件收集进度",
-            "点击部件图片，打开部件详情",
-            "通过关联入口查看进化形态",
-            "有对应妆容的套装可通过“查看妆容”打开详情"
-          ],
-          "en": [
-            "Review outfit information and piece collection progress",
-            "Click piece images to open piece details",
-            "Use related links to explore evolution variants",
-            "Open related makeup details from outfits that have matching makeup"
-          ]
         }
       },
       {
         "id": "wardrobe-item-details",
         "label": {
-          "zh": "部件详情",
-          "en": "Piece details"
-        },
-        "caption": {
           "zh": "部件详情",
           "en": "Piece details"
         },
@@ -1638,31 +1279,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "部件详情界面截图",
           "en": "Piece details interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "点开部件，继续了解它",
-          "en": "Take a closer look at a piece"
-        },
-        "schematicItems": {
-          "zh": [
-            "查看部件图片与相关信息",
-            "查看关联套装，并继续打开套装详情",
-            "搭配码解析的部件详情提供“所属套装”跳转入口"
-          ],
-          "en": [
-            "View the piece image and related information",
-            "Explore associated outfits and open outfit details",
-            "Decoded piece details include a link beside the outfit name"
-          ]
         }
       },
       {
         "id": "makeup-catalog",
         "label": {
-          "zh": "妆容图鉴",
-          "en": "Makeup catalog"
-        },
-        "caption": {
           "zh": "妆容图鉴",
           "en": "Makeup catalog"
         },
@@ -1694,31 +1315,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "妆容图鉴",
           "en": "Makeup catalog"
-        },
-        "schematicTitle": {
-          "zh": "喜欢的妆容，分类慢慢找",
-          "en": "Explore makeup by category"
-        },
-        "schematicItems": {
-          "zh": [
-            "按游戏版本、获取来源和星级筛选",
-            "通过名称或 ID 搜索",
-            "电脑和手机均可浏览，无需先导入个人档案"
-          ],
-          "en": [
-            "Filter by game version, source and rarity",
-            "Search by name or ID",
-            "Browse on desktop and mobile without importing personal records"
-          ]
         }
       },
       {
         "id": "makeup-details",
         "label": {
-          "zh": "妆容详情",
-          "en": "Makeup details"
-        },
-        "caption": {
           "zh": "妆容详情",
           "en": "Makeup details"
         },
@@ -1750,31 +1351,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "妆容详情",
           "en": "Makeup details"
-        },
-        "schematicTitle": {
-          "zh": "从全妆，看到每个部件",
-          "en": "Explore every part of a makeup look"
-        },
-        "schematicItems": {
-          "zh": [
-            "切换不同进化形态",
-            "点击组成部件查看详情",
-            "在关联妆容与套装之间继续跳转"
-          ],
-          "en": [
-            "Switch evolution forms",
-            "Open details for individual parts",
-            "Navigate between related makeup and outfits"
-          ]
         }
       },
       {
         "id": "evolution-animation",
         "label": {
-          "zh": "满进动画",
-          "en": "Evolution animations"
-        },
-        "caption": {
           "zh": "满进动画",
           "en": "Evolution animations"
         },
@@ -1806,31 +1387,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "满进动画界面截图",
           "en": "Evolution animations interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "让喜欢的套装，动起来",
-          "en": "See your favorite outfits in motion"
-        },
-        "schematicItems": {
-          "zh": [
-            "按版本浏览已收录的套装",
-            "选择套装后在站内观看",
-            "可跳转 B 站观看对应视频"
-          ],
-          "en": [
-            "Browse collected outfits by version",
-            "Select an outfit to watch on the page",
-            "Open the corresponding video on Bilibili"
-          ]
         }
       },
       {
         "id": "archive-background",
         "label": {
-          "zh": "背景切换",
-          "en": "Backgrounds"
-        },
-        "caption": {
           "zh": "背景切换",
           "en": "Backgrounds"
         },
@@ -1862,22 +1423,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "背景切换",
           "en": "Backgrounds"
-        },
-        "schematicTitle": {
-          "zh": "给暖暖档案，换一种心情",
-          "en": "Give your archive a fresh look"
-        },
-        "schematicItems": {
-          "zh": [
-            "多款背景自由切换",
-            "选择后立即生效",
-            "自动记住背景偏好"
-          ],
-          "en": [
-            "Choose from multiple backgrounds",
-            "Apply your choice immediately",
-            "Remember your background preference"
-          ]
         }
       },
       {
@@ -1918,22 +1463,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "美鸭梨脚本法导入及视频教程界面截图",
           "en": "Pear-Pal userscript import and video tutorial interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "从奇想手账，带回你的暖暖档案",
-          "en": "Bring your Nikki Archive back from Whim-Log"
-        },
-        "schematicItems": {
-          "zh": [
-            "支持国服和国际服，预览 UID 与数据后确认导入",
-            "提供书签、控制台及脚本法操作指引",
-            "内置电脑端、安卓端、苹果端和“脚本法手机端”视频教程"
-          ],
-          "en": [
-            "Supports China and global servers; review the UID and data before importing",
-            "Instructions for bookmarklets, the console and userscripts",
-            "Desktop, Android, iOS and mobile userscript video tutorials in the import dialog"
-          ]
         }
       }
     ]
@@ -1944,7 +1473,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       "zh": "备份与工具",
       "en": "Backup & tools"
     },
-    "eyebrow": "BACKUP & TOOLS",
     "views": [
       {
         "id": "directory-backup",
@@ -1984,22 +1512,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "电脑自动备份",
           "en": "Desktop auto backup"
-        },
-        "schematicTitle": {
-          "zh": "把灵感，自动备份到电脑",
-          "en": "Automatically back up your inspiration"
-        },
-        "schematicItems": {
-          "zh": [
-            "三个模块分别开关，查看备份状态",
-            "数据变化时增量写入目录副本",
-            "支持立即备份、检查完整性及从目录恢复"
-          ],
-          "en": [
-            "Enable modules separately and check backup status",
-            "Write changes incrementally to the folder copy",
-            "Back up now, check integrity or restore from the folder"
-          ]
         }
       },
       {
@@ -2041,10 +1553,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "zh": "暖暖档案数据同步界面截图",
           "en": "Archive data sync interface screenshot"
         },
-        "schematicTitle": {
-          "zh": "换一台设备，档案也能接着用",
-          "en": "Keep your archive across devices"
-        },
         "schematicItems": {
           "zh": [
             "共鸣记录与个人衣橱均支持云端存档",
@@ -2061,10 +1569,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       {
         "id": "avatar-simulator",
         "label": {
-          "zh": "头像模拟器",
-          "en": "Avatar simulator"
-        },
-        "caption": {
           "zh": "头像模拟器",
           "en": "Avatar simulator"
         },
@@ -2096,22 +1600,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "头像模拟器界面截图",
           "en": "Avatar simulator interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "把喜欢的照片，装进暖暖头像框",
-          "en": "Frame your favorite photo with Nikki"
-        },
-        "schematicItems": {
-          "zh": [
-            "浏览头像框及介绍，预览动态效果",
-            "暂停或继续播放头像框动画",
-            "拖动、缩放照片，导出 PNG 头像"
-          ],
-          "en": [
-            "Browse frame descriptions and animated previews",
-            "Pause or resume frame animations",
-            "Position and zoom your photo, then export a PNG"
-          ]
         }
       },
       {
@@ -2152,10 +1640,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "游戏文件专项清理界面截图",
           "en": "Targeted game file cleanup interface screenshot"
-        },
-        "schematicTitle": {
-          "zh": "清理不需要的游戏文件",
-          "en": "Clear game files you no longer need"
         },
         "schematicItems": {
           "zh": [
@@ -2207,10 +1691,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "zh": "抽卡吉时参考界面截图",
           "en": "Lucky pull time reference interface screenshot"
         },
-        "schematicTitle": {
-          "zh": "一点旅途中的娱乐参考",
-          "en": "A little ritual for your journey"
-        },
         "schematicItems": {
           "zh": [
             "日期、时段、面朝方位与需避开生肖参考",
@@ -2225,10 +1705,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
       {
         "id": "install-app",
         "label": {
-          "zh": "安装应用",
-          "en": "Install app"
-        },
-        "caption": {
           "zh": "安装应用",
           "en": "Install app"
         },
@@ -2260,22 +1736,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "安装应用",
           "en": "Install app"
-        },
-        "schematicTitle": {
-          "zh": "从桌面，直接打开暖立方",
-          "en": "Open NikkiCube from your home screen"
-        },
-        "schematicItems": {
-          "zh": [
-            "支持手机与电脑的安装指引",
-            "支持的浏览器可在独立窗口运行",
-            "从图标快速返回暖立方"
-          ],
-          "en": [
-            "Installation guides for mobile and desktop",
-            "Run in a separate window in supported browsers",
-            "Return quickly from the app icon"
-          ]
         }
       }
     ]

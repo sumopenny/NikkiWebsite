@@ -22,9 +22,9 @@
 
 首屏图片统一放在 `hero/` 下。首屏每组最多 10 张，按文件名顺序加载，构建清单中缺号直接跳过，不发送缺图请求；只有一张时静态显示。画廊固定保留 10 个卡位，缺图显示占位。
 
-首屏每 2.6 秒切换，间隔由 `src/App.vue` 的 `HERO_SLIDE_INTERVAL = 2600` 控制；画廊间隔为 `GALLERY_SLIDE_INTERVAL = 2000`。首屏过渡由 `src/style.css` 的 `.hero-crossfade-*`、`--hero-fade` 和 `--hero-fade-scale` 控制，旧图的保留时长应不短于新图淡入时长。
+首屏每 2 秒切换，间隔由 `src/composables/useHeroCarousel.ts` 的 `HERO_SLIDE_INTERVAL = 2000` 控制；画廊间隔为 `GALLERY_SLIDE_INTERVAL = 2000`。首屏过渡由 `src/style.css` 的 `.hero-crossfade-*`、`--hero-fade` 和 `--hero-fade-scale` 控制，旧图的保留时长应不短于新图淡入时长。
 
-首屏从当前图片加载显示后开始计时；满 2.6 秒时后续图片已就绪就切换，未就绪则保留当前图，待后续图片就绪立即切换。
+首屏从当前图片加载显示后开始计时；满 2 秒时后续图片已就绪就切换，未就绪则保留当前图，待后续图片就绪立即切换。
 
 首屏在离开视口、页面隐藏或系统减少动态效果时暂停；画廊在页面隐藏、减少动态效果或用户点击暂停时暂停。悬停、聚焦和手动切图不会暂停。
 
@@ -64,7 +64,6 @@
 | `parse-tools.webp` | 参数输入与解析 |
 | `camera-favorites.webp` | 相机参数 |
 | `directory-backup.webp` | 电脑端自动备份 |
-| `data-backup.webp` | 数据备份 |
 | `data-sync.webp` | 数据同步 |
 | `install-app.webp` | 添加到桌面 |
 | `special-cleanup.webp` | 专项清理 |
@@ -85,7 +84,7 @@ python scripts/convert_webp.py
 
 脚本默认读取 `images/originals/`，输出本目录的同名 WebP；照片和截图质量均默认为 88。可用 `--src`、`--dst`、`--quality`、`--shot-quality` 覆盖。
 
-当前构建链处理 WebP。更换格式需要协调修改 `src/App.vue` 路径、`src/data/showcase.ts`、图片生成脚本及 `index.html` / `vite.config.ts` 的首图预加载配置，不能只改 `IMAGE_EXT`。
+当前构建链处理 WebP。更换格式需要协调修改 `src/App.vue` 路径、`src/data/showcase.ts`、图片生成脚本及 `index.html` / `vite.config.ts` 的首图预加载配置，不能只改文件后缀。
 
 ## 2026-11-14 截图更新与待替换
 

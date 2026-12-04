@@ -28,7 +28,7 @@
        * 2) 首图的 preload 只能在这里发起 —— 等 JS 打包下载并执行完就太晚了，
        *    而它正是首屏的 LCP 图。
        * ⚠️ 下面的主题存储键、素材后缀 '.webp'、深色组起始序号 11，
-       *    分别镜像 src/App.vue 的 'nikki-website-theme' / IMAGE_EXT / heroSlotBase()，
+       *    分别与主题存储键及 useHeroCarousel.ts 的 WebP 路径、深色组起点一致，
        *    改动时需三处同步。这段是本项目唯一允许重复这几个字面量的地方。
        */
       (function () {

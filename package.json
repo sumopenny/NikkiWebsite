@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5180",
-    "build": "vue-tsc --noEmit && vite build && node scripts/prerender.mjs && npm run verify",
+    "build": "npm run check:types && npm test && vite build && node scripts/prerender.mjs && npm run verify",
     "preview": "vite preview --host 127.0.0.1 --port 4180",
     "predev": "node scripts/prepare-images.mjs",
     "prebuild": "node scripts/prepare-images.mjs",
-    "verify": "node scripts/verify-image-loading.mjs && node scripts/verify-hero-timing.mjs && node scripts/verify-base-paths.mjs"
+    "verify": "node scripts/verify-image-loading.mjs && node scripts/verify-base-paths.mjs",
+    "check:types": "vue-tsc --noEmit && tsc -p tsconfig.functions.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "lucide-vue-next": "^0.577.0",
@@ -17,13 +19,24 @@
     "vue": "^3.5.13"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.2.1",
+    "@types/node": "^22.20.7",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.4.11",
+    "jsdom": "^27.4.0",
     "sharp": "^0.35.5",
-    "typescript": "~5.6.3",
-    "vite": "^5.4.11",
-    "vue-tsc": "^2.1.10"
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.3.14"
   },
   "engines": {
     "node": "22.14.x"
+  },
+  "overrides": {
+    "js-beautify": {
+      ".": "^1.15.4",
+      "glob": "^15.0.0",
+      "editorconfig": "^4.0.3"
+    }
   }
 }

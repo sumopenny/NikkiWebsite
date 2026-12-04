@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Minus, Plus, Monitor, Camera, House, Images, ScanSearch, Shirt, Sparkles, X } from 'lucide-vue-next'
 import { useImageZoom, MIN_ZOOM, ZOOM_STEP } from '../composables/useImageZoom'
-import { imageSource, imageSrcset, setImageRequest, hasImage } from '../imageAssets'
+import { imageSource, imageSrcset, hasImage } from '../imageAssets'
+import { createImageQueue } from '../imageQueue'
+import { screenshotSources } from '../screenshotPreload'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion-v'
 import { showcaseCategories as configuredCategories, showcaseUi, type CategoryId, type Language } from '../data/showcase'
 
@@ -31,53 +33,18 @@ onMounted(() => {
   if (image?.complete) imageState.value = image.naturalWidth > 0 ? 'ready' : 'failed'
 })
 
-// Background screenshots share browser cache with the rendered image.
-const screenshotRequests = new Map<string, HTMLImageElement>()
-const failedScreenshots = new Set<string>()
-let screenshotQueue: string[] = []
-let activePreloads = 0
-let preloadStarted = false
-let preloadStopped = false
+// 后台仅预热响应式图片；显示成败由实际预览图事件决定。
+const screenshots = createImageQueue(5, '(max-width: 900px) 100vw, 65vw')
 type ConnectionInfo = EventTarget & { saveData?: boolean; effectiveType?: string }
 let connection: ConnectionInfo | undefined
-function limitedConnection(): boolean {
-  return !!connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')
-}
-function preloadScreenshot(src: string): void {
-  if (screenshotRequests.has(src)) return
-  const image = new Image()
-  screenshotRequests.set(src, image)
-  activePreloads++
-  image.setAttribute('fetchpriority', 'low')
-  const settle = (failed: boolean) => {
-    image.onload = image.onerror = null
-    activePreloads--
-    if (failed) {
-      failedScreenshots.add(src)
-      if (view.value.image === src) imageState.value = 'failed'
-    }
-    pumpScreenshots()
-  }
-  image.onload = () => settle(false)
-  image.onerror = () => settle(true)
-  setImageRequest(image, src, '(max-width: 900px) 100vw, 65vw')
-}
-function pumpScreenshots(): void {
-  if (preloadStopped || !preloadStarted) return
-  while (activePreloads < 5 && screenshotQueue.length) {
-    const src = screenshotQueue.shift()!
-    if (!screenshotRequests.has(src)) preloadScreenshot(src)
-  }
-}
 function scheduleScreenshots(): void {
-  if (!mounted.value || !props.preloadReady || preloadStopped) return
-  preloadStarted = true
-  const categories = limitedConnection() ? [category.value] : showcaseCategories
-  const defaults = categories.map(c => c.views[0]?.image)
-  const images = [...defaults, ...categories.flatMap(c => c.views.map(v => v.image))]
-  screenshotQueue = [...new Set(images.filter((src): src is string => !!src))]
-    .filter(src => src !== view.value.image && !screenshotRequests.has(src))
-  pumpScreenshots()
+  if (!mounted.value || !props.preloadReady) return
+  const limited = !!connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')
+  const sources = screenshotSources(limited ? [category.value] : showcaseCategories, view.value.image)
+  screenshots.retainPending(new Set(sources))
+  for (const src of sources) {
+    void screenshots.request(src)
+  }
 }
 watch(() => props.preloadReady, scheduleScreenshots)
 watch(activeCategoryId, scheduleScreenshots)
@@ -114,7 +81,12 @@ function moveSelection(event: KeyboardEvent, kind: 'category' | 'view'): void {
   else chooseView(button.dataset.view!)
   button.focus()
 }
-const slides = computed(() => category.value.views.filter(item => item.image && !failedScreenshots.has(item.image)))
+// 原图失败仅影响本次弹窗导航，不影响缩略图，也不跨次打开永久禁用。
+const failedOriginals = reactive(new Set<string>())
+const slides = computed(() => category.value.views.filter(item => item.image && !failedOriginals.has(item.image)))
+const dialogActive = ref(false)
+const displayedSrc = ref<string>()
+let originals: ReturnType<typeof createImageQueue> | undefined
 const displayed = ref(view.value)
 const requested = ref(view.value.id)
 const slideIndex = computed(() => slides.value.findIndex(item => item.id === requested.value))
@@ -127,19 +99,15 @@ async function navigate(step: number) {
   if (!target?.image) return
   const version = ++requestVersion
   requested.value = target.id
-  const image = new Image()
-  image.src = imageSource(target.image)
-  try {
-    await image.decode()
-  } catch {
-    if (version === requestVersion) {
-      failedScreenshots.add(target.image)
-      requested.value = displayed.value.id
-    }
+  const ok = await originals?.request(target.image, 'high')
+  if (version !== requestVersion || !dialog.value?.open) return
+  if (!ok) {
+    failedOriginals.add(target.image)
+    requested.value = displayed.value.id
     return
   }
-  if (version !== requestVersion || !dialog.value?.open) return
   displayed.value = target
+  displayedSrc.value = imageSource(target.image)
   resetTransform()
 }
 const chromeActive = ref(false)
@@ -155,16 +123,31 @@ async function openImage(event: MouseEvent): Promise<void> {
   trigger = event.currentTarget as HTMLButtonElement
   previousOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'
+  failedOriginals.clear()
+  originals = createImageQueue(1)
   displayed.value = view.value
+  // 先用已加载缩略图展示；原图成功后替换，失败时仍可查看和关闭。
+  displayedSrc.value = previewImage.value?.currentSrc || imageSource(view.value.image!)
   requested.value = view.value.id
+  dialogActive.value = true
   resetTransform()
   wakeToolbar()
   dialog.value.showModal()
+  const version = ++requestVersion
+  const src = view.value.image!
+  const loader = originals
   await nextTick()
+  if (version !== requestVersion || !dialog.value?.open) return
   closeButton.value?.focus()
+  const ok = await loader.request(src, 'high')
+  if (ok && version === requestVersion && dialog.value?.open) displayedSrc.value = imageSource(src)
 }
 function restoreDialog(): void {
   ++requestVersion
+  originals?.stop()
+  originals = undefined
+  dialogActive.value = false
+  displayedSrc.value = undefined
   clearTimeout(chromeTimer)
   if (previousOverflow === null) return
   chooseView(displayed.value.id)
@@ -189,20 +172,13 @@ function failImage(event: Event): void {
   if (dialog.value?.open) closeImage()
 }
 watch(() => view.value.id, () => {
-  const src = view.value.image
-  imageState.value = src && failedScreenshots.has(src) ? 'failed' : 'loading'
-  if (src) {
-    screenshotQueue = screenshotQueue.filter(url => url !== src)
-    screenshotRequests.get(src)?.setAttribute('fetchpriority', 'high')
-  }
+  imageState.value = 'loading'
   resetTilt()
 })
 watch(() => props.reducedMotion, reduced => { if (reduced) resetTilt() })
 onBeforeUnmount(() => {
-  preloadStopped = true
-  screenshotQueue = []
+  screenshots.stop()
   connection?.removeEventListener('change', scheduleScreenshots)
-  for (const image of screenshotRequests.values()) image.onload = image.onerror = null
   dialog.value?.close()
   restoreDialog()
 })
@@ -219,8 +195,8 @@ onBeforeUnmount(() => {
     <div class="showcase-layout">
       <div class="showcase-preview-column">
         <!-- Keep the original image shell, 16:10 crop, hover tilt and screenshot transition. -->
-        <motion.button v-if="view.image && imageState !== 'failed'" type="button" class="showcase-image-button" :class="{ 'is-loading': !imageReady }" :aria-busy="!imageReady" :aria-label="`${showcaseUi.openImage[language]}: ${view.caption[language]}`" :aria-disabled="!imageReady" :style="{ rotateX, rotateY, transformPerspective: 1200 }" :while-hover="reducedMotion ? undefined : { scale: 1.008 }" @pointermove="movePointer" @pointerleave="resetTilt" @click="openImage">
-          <Transition name="screenshot-switch" mode="out-in" @after-enter="syncPreviewImage">
+        <motion.button v-if="view.image && imageState !== 'failed'" type="button" class="showcase-image-button" :class="{ 'is-loading': !imageReady }" :aria-busy="!imageReady" :aria-label="`${showcaseUi.openImage[language]}: ${(view.caption ?? view.label)[language]}`" :aria-disabled="!imageReady" :style="{ rotateX, rotateY, transformPerspective: 1200 }" :while-hover="reducedMotion ? undefined : { scale: 1.008 }" @pointermove="movePointer" @pointerleave="resetTilt" @click="openImage">
+          <Transition name="screenshot-switch" type="transition" mode="out-in" @after-enter="syncPreviewImage">
             <img ref="previewImage" :key="view.id" :data-view-id="view.id" :class="{ 'is-profile-image': view.id === 'character-profile', 'is-parameter-scrolling': view.id === 'image-parameters' && imageReady && !reducedMotion }" :src="imageSource(view.image)" :srcset="imageSrcset(view.image)" sizes="(max-width: 900px) 100vw, 65vw" :alt="view.alt[language]" decoding="async" fetchpriority="high" @load="imageLoaded" @error="failImage" />
           </Transition>
           <span v-if="!imageReady" class="showcase-image-loading" role="status">
@@ -234,12 +210,12 @@ onBeforeUnmount(() => {
             <div class="schematic-chrome"><span><component :is="categoryIcons[category.id]" :size="15" /> Nikki³</span><span aria-hidden="true">● ● ●</span></div>
             <div class="schematic-content">
               <component :is="categoryIcons[category.id]" :size="32" stroke-width="1.6" aria-hidden="true" />
-              <strong>{{ view.schematicTitle[language] }}</strong>
-              <div class="schematic-items"><span v-for="item in view.schematicItems[language]" :key="item">{{ item }}</span></div>
+              <strong>{{ (view.schematicTitle ?? view.title)[language] }}</strong>
+              <div class="schematic-items"><span v-for="item in (view.schematicItems ?? view.points)[language]" :key="item">{{ item }}</span></div>
             </div>
           </div>
         </div>
-        <div class="showcase-caption" aria-live="polite" aria-atomic="true"><span>{{ view.caption[language] }}</span><span>{{ viewNumber }} / {{ category.views.length }}</span></div>
+        <div class="showcase-caption" aria-live="polite" aria-atomic="true"><span>{{ (view.caption ?? view.label)[language] }}</span><span>{{ viewNumber }} / {{ category.views.length }}</span></div>
         <div class="showcase-views" role="group" :aria-label="showcaseUi.viewsLabel[language]" @keydown="moveSelection($event, 'view')">
           <button v-for="item in category.views" :key="item.id" type="button" :data-view="item.id" :aria-pressed="view.id === item.id" :class="{ active: view.id === item.id }" @click="chooseView(item.id)">{{ item.label[language] }}</button>
         </div>
@@ -255,13 +231,13 @@ onBeforeUnmount(() => {
     <Teleport v-if="mounted" to="body">
       <dialog ref="dialog" class="showcase-dialog" :aria-label="showcaseUi.dialogLabel[language]" @click.self="closeImage" @close="restoreDialog" @keydown.left.prevent="navigate(-1)" @keydown.right.prevent="navigate(1)">
         <figure class="preview-stage" @wheel="handleWheel" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag">
-          <img v-if="displayed.image" :src="imageSource(displayed.image)" :alt="displayed.alt[language]" :style="imageTransform" draggable="false" />
+          <img v-if="dialogActive && displayedSrc" :src="displayedSrc" :alt="displayed.alt[language]" :style="imageTransform" draggable="false" />
         </figure>
         <button ref="closeButton" class="preview-close" :aria-label="showcaseUi.closeImage[language]" @click="closeImage"><X /></button>
         <button class="preview-prev" :disabled="slideIndex <= 0" :aria-label="language === 'zh' ? '上一张' : 'Previous image'" @click="navigate(-1)"><ChevronLeft /></button>
         <button class="preview-next" :disabled="slideIndex >= slides.length - 1" :aria-label="language === 'zh' ? '下一张' : 'Next image'" @click="navigate(1)"><ChevronRight /></button>
         <div class="preview-toolbar" :class="{ awake: chromeActive }" @pointerleave="wakeToolbar" @focusout="wakeToolbar">
-          <span aria-live="polite">{{ displayed.caption[language] }}</span>
+          <span aria-live="polite">{{ (displayed.caption ?? displayed.label)[language] }}</span>
           <button :disabled="zoom <= MIN_ZOOM" :aria-label="language === 'zh' ? '缩小' : 'Zoom out'" @click="setZoom(zoom - ZOOM_STEP)"><Minus /></button>
           <button :aria-label="language === 'zh' ? '重置缩放' : 'Reset zoom'" @click="resetTransform">{{ zoom }}%</button>
           <button :disabled="zoom >= 400" :aria-label="language === 'zh' ? '放大' : 'Zoom in'" @click="setZoom(zoom + ZOOM_STEP)"><Plus /></button>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { requestLikeCount } from '../likeApi'
 import LikeDigit from './LikeDigit.vue'
 import { Heart } from 'lucide-vue-next'
 
@@ -8,59 +9,51 @@ const props = defineProps<{
   language?: 'zh' | 'en'
 }>()
 
-const count = ref<number | null>(null)
+const confirmedCount = ref<number | null>(null)
+const pendingLikes = ref(0)
+const MAX_PENDING_LIKES = 50
+const count = computed(() => confirmedCount.value === null ? null : confirmedCount.value + pendingLikes.value)
+const controller = new AbortController()
+let sending = false
+let stopped = false
 const available = ref(true)
 const clickId = ref(0)
 const colors = ['#ff648a', '#ff9855', '#e8bd38', '#70c764', '#37bbb3', '#609cf3', '#9e79ef', '#e770cb']
-let likeQueue: Promise<void> = Promise.resolve()
-let pendingLikes = 0
 
 const formattedCount = computed(() => count.value?.toLocaleString(props.language === 'en' ? 'en' : 'zh-CN') ?? '…')
 const characters = computed(() => Array.from(formattedCount.value))
 
-/** 拉取当前点赞总数；接口不可用时（如纯静态环境）隐藏计数器。参数：无。 */
+/** 纯静态部署或接口不可用时隐藏计数器。 */
 async function loadCount() {
   try {
-    const response = await fetch('/api/like', { credentials: 'omit', headers: { accept: 'application/json' } })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const data = (await response.json()) as { count?: unknown }
-    if (typeof data.count !== 'number') throw new Error('bad payload')
-    count.value = data.count
+    const value = await requestLikeCount('GET', controller.signal)
+    if (!stopped) confirmedCount.value = value
   } catch {
-    available.value = false
+    if (!stopped) available.value = false
   }
 }
 
-/** 点赞请求串行发送，避免服务端响应乱序覆盖较新的计数。 */
-async function like() {
-  if (count.value === null) return
-  const currentCount = count.value
-  pendingLikes += 1
-  clickId.value += 1
-  count.value = currentCount + 1
-
-  likeQueue = likeQueue
-    .catch(() => undefined)
-    .then(async () => {
-      const confirmedCount = count.value ?? currentCount
+/** 只维护已确认总数和待提交数量；失败移除一次乐观增量，随后继续队列。 */
+async function sendPending() {
+  if (sending) return
+  sending = true
+  try {
+    while (!stopped && pendingLikes.value > 0) {
       try {
-        const response = await fetch('/api/like', {
-          method: 'POST',
-          credentials: 'omit',
-          headers: { accept: 'application/json' }
-        })
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        const data = (await response.json()) as { count?: unknown }
-        if (typeof data.count === 'number') count.value = data.count + pendingLikes - 1
-        else count.value = Math.max(0, (count.value ?? confirmedCount) - 1)
-      } catch {
-        count.value = Math.max(0, (count.value ?? confirmedCount) - 1)
-      } finally {
-        pendingLikes -= 1
-      }
-    })
-  await likeQueue
+        const value = await requestLikeCount('POST', controller.signal)
+        if (!stopped) confirmedCount.value = value
+      } catch { /* 失败不重试 POST；下一次成功响应会重新同步共享计数。 */ }
+      if (!stopped) pendingLikes.value--
+    }
+  } finally { sending = false }
 }
+function like() {
+  if (count.value === null || pendingLikes.value >= MAX_PENDING_LIKES || stopped) return
+  pendingLikes.value++
+  clickId.value++
+  void sendPending()
+}
+onBeforeUnmount(() => { stopped = true; controller.abort(); pendingLikes.value = 0 })
 
 onMounted(loadCount)
 </script>
@@ -71,7 +64,7 @@ onMounted(loadCount)
     class="like-counter"
     :class="{ liked: clickId > 0 }"
     type="button"
-    :disabled="count === null"
+    :disabled="count === null || pendingLikes >= MAX_PENDING_LIKES"
     :title="props.messages.likeTooltip"
     :aria-label="`${props.messages.like} ${formattedCount}`"
     @click="like"
