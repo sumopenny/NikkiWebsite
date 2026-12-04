@@ -1,6 +1,6 @@
 # NikkiWebsite
 
-The independent website for the NikkiCube (Nikki³) Infinity Nikki toolkit. It is built with Vue 3, TypeScript, and Vite and can be developed, built, and deployed to Cloudflare Pages separately. It does not connect to the album app API or its D1 database.
+The independent website for the NikkiCube (Nikki³) Infinity Nikki toolkit. It is built with Vue 3, TypeScript, and Vite and can be developed, built, and deployed to Cloudflare Pages separately. Its own Pages Function accesses the existing D1 database shared with the toolkit.
 
 ## Local preview
 
@@ -28,7 +28,7 @@ Create a separate Cloudflare Pages project connected to this website repository 
 - Root directory: `/`
 - Environment: Node.js 22.14.0 (matching .node-version)
 
-The included `wrangler.toml` declares the Pages output directory. This is a static single-page site and does not need D1, secrets, or an API proxy. Bind a domain in the Cloudflare Pages project after deployment.
+The included `wrangler.toml` declares the Pages output directory. The page is static; its likes Function uses the existing wxnn-likes database bound as DB, without an API proxy or additional secrets. Bind a domain in the Cloudflare Pages project after deployment.
 
 ## Search indexing
 
@@ -82,3 +82,9 @@ Build validation: npm run build automatically checks deployed images and hero ti
 ## GitHub Pages deployment
 
 Set Settings → Pages → Source to GitHub Actions. A push to main or manual Deploy GitHub Pages run installs locked dependencies, builds and validates, and publishes only dist. No deployment secret is needed. configure-pages supplies base_path through SITE_BASE_PATH for project paths or custom domains. Cloudflare leaves this variable unset and keeps root paths.
+
+## Shared likes
+
+The header calls same-origin `/api/like`. The Pages Function uses `DB` to access the existing toolkit database `wxnn-likes`, table `like_counter`, row `id=1`. The binding is configured in `wrangler.toml`; no database creation, migration, counter reset, toolkit API or CORS configuration is needed.
+
+Deploy from the project root including `functions/` and `wrangler.toml`, not only static `dist` files, and confirm the Pages DB binding. `public/_routes.json` routes only `/api/like` to Functions. GitHub Pages and ordinary Vite dev/preview do not run Functions; the button hides when the API is unavailable. Failed requests roll back their optimistic increment.

@@ -1,3 +1,9 @@
 name = "nikki"
 compatibility_date = "2026-09-24"
 pages_build_output_dir = "./dist"
+
+# 复用工具集现有点赞数据库，不执行迁移或重置计数。
+[[d1_databases]]
+binding = "DB"
+database_name = "wxnn-likes"
+database_id = "1fc2cb15-3458-4035-acdd-2a2caa203aa4"

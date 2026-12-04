@@ -1,6 +1,6 @@
 # NikkiWebsite
 
-暖立方（Nikki³）无限暖暖工具集的独立项目官网。使用 Vue 3、TypeScript 和 Vite 构建，可单独开发、构建并部署到 Cloudflare Pages；不会连接相册应用的 API 或 D1 数据库。
+暖立方（Nikki³）无限暖暖工具集的独立项目官网。使用 Vue 3、TypeScript 和 Vite 构建，可单独开发、构建并部署到 Cloudflare Pages；点赞通过官网自己的 Pages Function 访问与工具集共用的 D1 数据库。
 
 ## 本地预览
 
@@ -28,7 +28,7 @@ npm run preview
 - Root directory: `/`
 - Environment: Node.js 22.14.0（与 .node-version 一致）
 
-本项目的 `wrangler.toml` 声明了 Pages 输出目录。官网为静态单页，不需要配置 D1、Secrets 或应用 API 代理。部署后可在 Cloudflare Pages 项目中绑定独立域名。
+本项目的 `wrangler.toml` 声明了 Pages 输出目录。页面为静态单页，点赞由 Pages Function 提供，DB 绑定工具集现有的 wxnn-likes 数据库，无需 API 代理或额外密钥。部署后可在 Cloudflare Pages 项目中绑定独立域名。
 
 ## 搜索收录
 
@@ -85,3 +85,9 @@ npm run preview
 在 Settings → Pages 将 Source 设为 GitHub Actions。推送 main 或手动运行 Deploy GitHub Pages，将安装锁定依赖、构建校验并仅发布 dist。无需配置部署密钥。工作流通过 configure-pages 的 base_path 设置 SITE_BASE_PATH，支持仓库子路径与自定义域名。Cloudflare 不设置此变量，仍使用根路径。
 
 本地验证子路径：PowerShell 中设置 $env:SITE_BASE_PATH="/NikkiWebsite/" 后运行 npm run build；完成后 Remove-Item Env:SITE_BASE_PATH。
+
+## 共享点赞
+
+顶栏调用官网同源 `/api/like`。`functions/api/like.ts` 通过 `DB` 直接读写工具集现有 `wxnn-likes` 数据库的 `like_counter` 表（`id=1`）。`wrangler.toml` 已配置同一数据库 ID，不创建新库、不执行迁移、不重置计数，也不依赖工具集网站或跨域配置。
+
+发布时需从项目根目录包含 `functions/` 和 `wrangler.toml`，不能只上传 `dist` 静态文件；部署后确认 Pages 的 `DB` 绑定。`public/_routes.json` 仅让 `/api/like` 进入函数，其余资源保持静态。GitHub Pages 和普通 Vite 开发/预览不运行 Pages Functions，接口不可用时按钮自动隐藏。点赞请求失败时回退本次计数。
