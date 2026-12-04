@@ -40,7 +40,7 @@ npm run preview
 
 ## 素材
 
-- 源图片统一放在项目根目录的 `images/`，不会复制进部署目录。首屏图片放在 `images/hero/`，浅色使用 `1.webp`～`10.webp`，深色使用 `11.webp`～`20.webp`；画廊图片放在 `images/gallery/`，使用 `gallery-1.webp`～`gallery-10.webp`。
+- 源图片统一放在项目根目录的 `images/`，不会复制进部署目录。首屏图片放在 `images/hero/`，浅色使用 `1.webp`～`10.webp`，深色使用 `11.webp`～`20.webp`；画廊图片放在 `images/gallerys/`，使用 `gallery-1.webp`～`gallery-10.webp`。
 - 功能预览按桌面首页、相册管理、搭配码、家园方案、相机参数、暖暖档案、备份与工具七类组织，补充角色资料、满进动画、动态头像框和新版搭配总结。数据与截图路径在 `src/data/showcase.ts`，截图放在 `images/screenshots/`。已接入桌面首页、角色资料、满进动画及相册打开入口的新截图，并更新八张现有截图；其余无截图功能沿用文字示意。
 - 教程图为 `images/auto-update-outfit-code.webp`，保留原始纵向比例，支持打开完整图片。
 - 品牌图标位于 `public/images/brand-mark.png`，浏览器图标位于 `public/favicon.ico` 与 `public/favicon.svg`。

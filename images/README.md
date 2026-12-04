@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | `hero/1.webp`～`hero/10.webp` | 浅色首屏照片 | 16:9，宽度 2400px+ |
 | `hero/11.webp`～`hero/20.webp` | 深色首屏照片 | 16:9，宽度 2400px+ |
-| `gallery/gallery-1.webp`～`gallery/gallery-10.webp` | 画廊 10 个卡位 | 16:10，宽度 2000px+ |
+| `gallerys/gallery-1.webp`～`gallerys/gallery-10.webp` | 画廊 10 个卡位 | 16:10，宽度 2000px+ |
 | `auto-update-outfit-code.webp` | 搭配码自动接收教程 | 保留原始纵向比例 |
 
 首屏图片统一放在 `hero/` 下。首屏每组最多 10 张，按文件名顺序加载，构建清单中缺号直接跳过，不发送缺图请求；只有一张时静态显示。画廊固定保留 10 个卡位，缺图显示占位。

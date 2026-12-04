@@ -57,7 +57,7 @@ const heroSlidesDark: string[] = Array.from({ length: HERO_SLIDE_LIMIT }, (_, in
  * 有图就显示照片，没有就显示占位骨架。
  */
 const GALLERY_SLIDE_LIMIT = 10
-const galleryPhotoSlots: string[] = Array.from({ length: GALLERY_SLIDE_LIMIT }, (_, index) => assetPath(`gallery/gallery-${index + 1}${IMAGE_EXT}`))
+const galleryPhotoSlots: string[] = Array.from({ length: GALLERY_SLIDE_LIMIT }, (_, index) => assetPath(`gallerys/gallery-${index + 1}${IMAGE_EXT}`))
 /** 画廊探测结果：第 N 个卡位是否有真实照片。 */
 const galleryAvailable = ref<Record<number, boolean>>({})
 /**

@@ -40,7 +40,7 @@ The homepage has a self-referencing canonical; `public/robots.txt` references `p
 
 ## Assets
 
-- Keep source WebP files in the project-root `images/` directory, outside the public deployment tree. Hero photos are in `images/hero/`. Light hero photos use `1.webp`–`10.webp`, dark photos use `11.webp`–`20.webp`, and gallery photos in `images/gallery/` use `gallery-1.webp`–`gallery-10.webp`.
+- Keep source WebP files in the project-root `images/` directory, outside the public deployment tree. Hero photos are in `images/hero/`. Light hero photos use `1.webp`–`10.webp`, dark photos use `11.webp`–`20.webp`, and gallery photos in `images/gallerys/` use `gallery-1.webp`–`gallery-10.webp`.
 - Feature previews cover Desktop home, Album, Outfit codes, Home schemes, Camera presets, Nikki Archive, and Backup & tools. They include character profiles, evolution animations, animated avatar frames and outfit insights. Content lives in `src/data/showcase.ts`; screenshots belong in `images/screenshots/`. New desktop home, character profile, evolution animation and album entry screenshots are connected, and eight existing screenshots are updated. Features without screenshots retain text illustrations.
 - The tutorial source is `images/auto-update-outfit-code.webp`, displayed at its original portrait ratio with a link to the complete image.
 - The brand image is `public/images/brand-mark.png`; browser icons are `public/favicon.ico` and `public/favicon.svg`.

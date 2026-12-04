@@ -66,7 +66,7 @@ assert.equal(path.basename(url).slice(0,16),hash,'Output hash mismatch: '+url);
 assert.deepEqual(fs.readFileSync('dist'+url),bytes,'Deployment image mismatch: '+url);
 }
 const meta=await sharp('public'+value.small).metadata();assert.ok(meta.width<=960);assert.ok(meta.width<=value.width);
-if(/^\/images\/(hero\/\d+|gallery\/gallery-\d+)\.webp$/.test(key)){original+=fs.statSync('public'+value.src).size;mobile+=fs.statSync('public'+value.small).size;}
+if(/^\/images\/(hero\/\d+|gallerys\/gallery-\d+)\.webp$/.test(key)){original+=fs.statSync('public'+value.src).size;mobile+=fs.statSync('public'+value.small).size;}
 }
 const built=fs.readFileSync('dist/index.html','utf8');assert.ok(built.includes('imagesrcset'));assert.ok(built.includes('loading="lazy"'));
 const headers=fs.readFileSync('dist/_headers','utf8');
