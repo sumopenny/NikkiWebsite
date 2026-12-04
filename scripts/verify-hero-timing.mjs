@@ -17,7 +17,7 @@ let sequence = 0
 let switches = 0
 const timers = new Map()
 const context = {
-  HERO_SLIDE_INTERVAL: 2600,
+  HERO_SLIDE_INTERVAL: 2000,
   heroTimer: undefined,
   heroCanAutoplay: { value: true },
   heroSlideCount: { value: 1 },
@@ -47,12 +47,12 @@ function advance(ms) {
   }
 }
 
-// 后续图提前就绪，仍从首图显示起等待完整的 2600ms。
+// 后续图提前就绪，仍从首图显示起等待完整的 2000ms。
 context.restartHeroTimer()
 advance(1000)
 context.heroSlideCount.value = 2
 context.advanceHeroIfReady()
-advance(1599)
+advance(999)
 assert.equal(switches, 0)
 advance(1)
 assert.equal(switches, 1)
@@ -85,7 +85,7 @@ context.advanceHeroIfReady()
 assert.equal(switches, 2)
 context.heroCanAutoplay.value = true
 context.restartHeroTimer()
-advance(2599)
+advance(1999)
 assert.equal(switches, 2)
 advance(1)
 assert.equal(switches, 3)

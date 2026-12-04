@@ -5,29 +5,34 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
   ExternalLink,
-  FileImage,
+  ShieldCheck,
   Menu,
   Moon,
   Pause,
   Play,
   MonitorSmartphone,
-  Archive,
-  Heart,
-  Shirt,
-  Cloud,
+  DatabaseBackup,
+  CircleUserRound,
+  Clock,
+  Eraser,
   Sparkles,
   Sun,
   X
 } from 'lucide-vue-next'
 import { MotionConfig, motion, useScroll, useTransform } from 'motion-v'
 import FeatureShowcase from './components/FeatureShowcase.vue'
+import FaqItem from './components/FaqItem.vue'
 import PageScrollbar from './components/PageScrollbar.vue'
 import { imageSource, imageSrcset, setImageRequest, hasImage } from './imageAssets'
+
+const expandedFaq = ref<string | null>(null)
+function toggleFaq(id: string): void {
+  expandedFaq.value = expandedFaq.value === id ? null : id
+}
 
 type Language = 'zh' | 'en'
 type Theme = 'light' | 'dark'
@@ -63,13 +68,13 @@ const galleryAvailable = ref<Record<number, boolean>>({})
 const gallerySlideCount = GALLERY_SLIDE_LIMIT
 /**
  * ★ 首屏轮播「每张停留多久」（毫秒）—— 想调快/调慢改这里即可。
- * 默认 2600，即每 2.6 秒切到下一张。
+ * 默认 2000，即每 2 秒切到下一张。
  * 注意：这个只管停留时长，**不管淡入淡出的快慢**。
  * 淡化速度在 src/style.css 的 :root 变量 --hero-fade / --hero-fade-scale 上
  * （值绑在 .hero-crossfade-* 的 transition 里）。
  * 间隔不要小于过渡时长，否则会看起来像一直在闪。
  */
-const HERO_SLIDE_INTERVAL = 2600
+const HERO_SLIDE_INTERVAL = 2000
 /** ★ 画廊轮播切换间隔（毫秒），默认 2 秒。 */
 const GALLERY_SLIDE_INTERVAL = 2000
 
@@ -78,17 +83,19 @@ const theme = ref<Theme>('light')
 const mobileMenuOpen = ref(false)
 const activeGalleryIndex = ref(0)
 /**
- * 画廊自动播放唯一的暂停开关：由播放/暂停按钮切换。
- * 悬停、聚焦、滚出视口、手动切图都**不**再暂停 —— 只有这个标记会。
+ * 画廊自动播放意愿：由播放/暂停按钮切换。
+ * 实际播放还取决于画廊可见、页面可见及系统动态效果设置。
  */
 const galleryAutoplayRequested = ref(true)
 const pageVisible = ref(true)
 const pageReady = ref(false)
 const galleryStarted = ref(false)
+const galleryInView = ref(false)
+let galleryVisibilityObserver: IntersectionObserver | undefined
 let galleryLoadObserver: IntersectionObserver | undefined
 let imageLoadingStopped = false
 const prefersReducedMotion = ref(false)
-const navigationSections = ['top', 'screenshots', 'start', 'faq'] as const
+const navigationSections = ['top', 'meaning', 'screenshots', 'outfit-code-guide', 'gallery', 'faq'] as const
 const activeSection = ref<string>('top')
 const activeHeroSlide = ref(0)
 const heroDisplayedSrc = ref<string | null>(null)
@@ -177,17 +184,18 @@ const heroCanAutoplay = computed(() => pageReady.value
   && pageVisible.value)
 /**
  * 画廊堆叠轮播：不因照片数量而停止。
- * 暂停条件只剩两个：用户点了暂停按钮、切到别的浏览器标签页。
- * 悬停 / 聚焦 / 滚出视口 / 手动切图都不再暂停。
+ * 图片提前加载，进入视口才开始计时；离开视口、页面隐藏、用户暂停或减少动态效果时停止。
+ * 悬停 / 聚焦 / 手动切图不暂停。
  */
 const galleryCanAutoplay = computed(() => pageReady.value
   && galleryStarted.value
+  && galleryInView.value
   && galleryAutoplayRequested.value
   && !prefersReducedMotion.value
   && pageVisible.value)
 /**
  * 「此刻是否在自动播放」，供播放/暂停按钮的图标与 aria 状态使用。
- * 与 galleryCanAutoplay 等价（悬停等临时条件已移除，不存在「意图在播但实际停了」的错位），
+ * 与 galleryCanAutoplay 等价，反映视口与页面可见性等条件共同决定的实际播放状态，
  * 单独命名是为了让模板语义更清楚。
  */
 const galleryAutoplayActive = galleryCanAutoplay
@@ -216,7 +224,8 @@ const featureCardVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] } }
 }
 
-const trustIcons = [FileImage, MonitorSmartphone, Archive, Heart, Shirt, Cloud]
+const trustIcons = [ShieldCheck, MonitorSmartphone, DatabaseBackup]
+const meaningToolIcons = [CircleUserRound, Clock, Eraser]
 
 const links = {
   app: 'https://nikkicube.pages.dev/',
@@ -230,8 +239,7 @@ const links = {
 
 const copy = computed(() => language.value === 'zh'
   ? {
-      nav: ['首页', '功能预览', '使用指南', '常见问题'],
-      eyebrow: 'INFINITY NIKKI · TOOLKIT',
+      nav: ['首页', '关于暖立方', '功能预览', '使用指南', '暖暖画廊', '常见问题'],
       title: '把每一段心动，\n好好珍藏。',
       heroBody: "暖立方（Nikki³）是为无限暖暖玩家打造的实用工具集。整理游戏照片，珍藏搭配、家园灵感与相机参数，记录共鸣，查看个人衣橱收集进度与妆容图鉴，让珍贵瞬间留在自己的设备里。",
       useNow: '打开网站',
@@ -239,14 +247,22 @@ const copy = computed(() => language.value === 'zh'
       heroNote: "免费使用 · 本地功能无需注册 · 无需下载",
       artHero: '首屏暖暖氛围美照',
       artRatioWide: '轮播 · 浅色 1-10 / 深色 11-20 · 16:9 横向原图 · 宽度 2400px+',
-      benefits: [{"title":"照片本地读取","body":"相册浏览与照片参数解析在本地完成，原图无需上传。"},{"title":"电脑手机都能用","body":"整理搭配、家园与拍摄灵感，查看共鸣记录、衣橱和妆容图鉴。"},{"title":"数据随时备份","body":"支持模块与全部数据导出，电脑端还可开启本地目录自动备份。"},{"title":"游戏灵感集中珍藏","body":"将搭配码、家园方案与相机参数分类保存，随时查找。"},{"title":"档案与图鉴一目了然","body":"查看共鸣抽数、服装收集进度与妆容图鉴，按条件查找喜欢的部件。"},{"title":"共鸣与衣橱云同步","body":"登录后可单独或一起同步共鸣记录与衣橱，跨设备继续查看。"}],
-      previewKicker: 'A LITTLE LOOK INSIDE',
+      meaningTitle: '为什么叫暖立方？',
+      meaningBody: '立方，意味着三次方。暖立方（Nikki³）将相册管理、游戏码管理与暖暖档案汇聚在一起，为每一段暖暖时光留一个位置。',
+      meaningFaces: ['相册管理', '游戏码管理', '暖暖档案'],
+      meaningDetails: ['相册浏览 · 图片解析', '搭配 · 家园 · 相机参数', '共鸣 · 衣橱 · 图鉴 · 动画'],
+      meaningMore: '不止于此',
+      meaningTools: ['头像模拟器', '抽卡吉时', '专项清理'],
+      benefitsTitle: '轻松使用，安心珍藏。',
+      benefits: [
+        { title: '照片留在本地', body: '本地浏览与解析，原图无需上传。' },
+        { title: '多端轻松使用', body: '手机、平板也能整理灵感、查看档案。' },
+        { title: '收藏由你掌管', body: '支持备份与迁移，共鸣与衣橱可手动云同步。' }
+      ],
       previewTitle: '从相册时光，到趁手的小工具。',
       previewBody: "整理照片、珍藏搭配与家园灵感，记录共鸣与衣橱收集进度，探索妆容与满进动画，还能制作暖暖头像。",
-      galleryKicker: 'YOUR WORLD, YOUR WALLPAPER',
       galleryTitle: '留一块位置，给你镜头里的暖暖。',
       galleryBody: '尽情欣赏暖暖美照，让官网也像一本小小的旅途画册。',
-      tutorialKicker: 'OUTFIT CODE · AUTO UPDATE',
       tutorialTitle: '自动更新搭配码，几步就能设好。',
       tutorialBody: '授权游戏目录后，每生成一个搭配码，请回到网站接收，再生成下一个。只能读取最新一条，不能批量找回历史搭配码。',
       tutorialSteps: [
@@ -263,7 +279,6 @@ const copy = computed(() => language.value === 'zh'
       galleryLabel: '暖暖美照轮播', gallerySlide: (index: number) => `第 ${index} 张，共 ${gallerySlideCount} 张`,
       galleryControlsLabel: '画廊控制', galleryPrevious: '上一张美照', galleryNext: '下一张美照',
       galleryPause: '暂停自动播放', galleryPlay: '继续自动播放', galleryMotionOff: '系统减少动态效果已关闭自动播放',
-      startKicker: 'USAGE GUIDE',
       startTitle: '找到你的上手方式。',
       startBody: "相册管理需要电脑端目录授权；搭配码、家园方案、相机参数与暖暖档案可在电脑和手机直接使用。手机和平板请竖屏使用，电脑建议横屏浏览。",
       startSteps: [
@@ -288,8 +303,7 @@ const copy = computed(() => language.value === 'zh'
     "body": "用“更多”中的全部数据 ZIP 迁移收藏，或在电脑端“数据备份”开启目录自动备份；共鸣与衣橱另可手动云同步。"
   }
 ],
-      questionsKicker: 'GOOD TO KNOW',
-      questionsTitle: '开始前，几个常见问题。',
+      questionsTitle: '常见问题', questionsIntro: '开始使用前，你可能想了解这些。',
       questions: [
   {
     "q": "本地数据会一直保留吗？",
@@ -343,19 +357,27 @@ const copy = computed(() => language.value === 'zh'
       appUnavailableNote: '若网站暂时无法访问，可能是网络原因，请尝试刷新页面、切换 Wi-Fi 或移动数据，也可稍后再试。'
     }
   : {
-      nav: ['Home', 'Features', 'Usage guide', 'FAQ'],
-      eyebrow: 'INFINITY NIKKI · TOOLKIT',
+      nav: ['Home', 'About', 'Features', 'Guide', 'Gallery', 'FAQ'],
       title: 'Keep every lovely\nmoment close.',
       heroBody: "NikkiCube (Nikki³) is a practical toolkit for Infinity Nikki players. Organize game photos, save outfits, home ideas and camera presets, track resonance, explore your wardrobe collection and browse the makeup catalog while keeping precious moments on your device.",
       useNow: 'Open the app', viewFeatures: 'Explore the features', heroNote: "Free to use · Local features need no sign-up · No download",
       artHero: 'Infinity Nikki hero artwork', artRatioWide: 'Carousel · light 1-10 / dark 11-20 · 16:9 landscape · 2400px+ wide',
-      benefits: [{"title":"Photos stay local","body":"Album browsing and photo parameter parsing run locally. Original photos need no upload."},{"title":"Desktop and mobile","body":"Organize outfits, home ideas and camera presets, and explore resonance records, your wardrobe and makeup."},{"title":"Back up anytime","body":"Export individual modules or all data, or enable automatic local-folder backups on desktop."},{"title":"Keep your inspiration","body":"Save outfit codes, home schemes and camera presets by category for easy access."},{"title":"Track your collection","body":"Review resonance pulls, wardrobe progress and the makeup catalog, with filters to find your favorites."},{"title":"Resonance and wardrobe cloud sync","body":"Sign in to sync resonance and wardrobe separately or together across devices."}],
-      previewKicker: 'A LITTLE LOOK INSIDE',
+      meaningTitle: 'Why NikkiCube?',
+      meaningBody: 'A cube represents the third power. NikkiCube (Nikki³) brings album management, game codes and the Nikki Archive together, giving every lovely moment a place of its own.',
+      meaningFaces: ['Albums', 'Game codes', 'Nikki Archive'],
+      meaningDetails: ['Photo browsing · Image parsing', 'Outfits · Home · Camera presets', 'Resonance · Wardrobe · Catalogs · Animations'],
+      meaningMore: 'And more',
+      meaningTools: ['Avatar simulator', 'Lucky pull times', 'Targeted cleanup'],
+      benefitsTitle: 'Easy to use, yours to keep.',
+      benefits: [
+        { title: 'Photos stay local', body: 'Browse and parse photos locally, without uploading originals.' },
+        { title: 'Easy access across devices', body: 'Save inspiration and browse your archive on phones and tablets, too.' },
+        { title: 'Your collection, your control', body: 'Back up and transfer data. Manually sync resonance and wardrobe to the cloud.' }
+      ],
       previewTitle: 'From album memories to handy little tools.',
       previewBody: "Organize photos, save outfit and home ideas, explore resonance, wardrobe, makeup and evolution animations, and create a framed Nikki avatar.",
-      galleryKicker: 'YOUR WORLD, YOUR WALLPAPER', galleryTitle: 'A little space for Nikki in your frame.',
+      galleryTitle: 'A little space for Nikki in your frame.',
       galleryBody: "Enjoy Nikki's beautiful photos, and let this site feel like a little travel album.",
-      tutorialKicker: 'OUTFIT CODE · AUTO UPDATE',
       tutorialTitle: 'Set up automatic outfit-code updates in a few steps.',
       tutorialBody: 'Authorize the game folder, then return to the website after generating each outfit code. Only the latest code can be read; past codes cannot be recovered in bulk.',
       tutorialSteps: [
@@ -372,7 +394,7 @@ const copy = computed(() => language.value === 'zh'
       galleryLabel: 'Infinity Nikki photo carousel', gallerySlide: (index: number) => `Image ${index} of ${gallerySlideCount}`,
       galleryControlsLabel: 'Gallery controls', galleryPrevious: 'Previous photo', galleryNext: 'Next photo',
       galleryPause: 'Pause autoplay', galleryPlay: 'Resume autoplay', galleryMotionOff: 'Autoplay is off because reduced motion is enabled',
-      startKicker: 'USAGE GUIDE', startTitle: 'Find the right way to get started.',
+      startTitle: 'Find the right way to get started.',
       startBody: "Album management requires desktop folder access; outfit codes, home schemes, camera presets and Nikki Archive work directly on desktop and mobile. Use portrait on phones and tablets, and landscape on computers.",
       startSteps: [
   {
@@ -396,7 +418,7 @@ const copy = computed(() => language.value === 'zh'
     "body": "Use the all-data ZIP under More to migrate your collection, or enable folder backup in Data backup on desktop. Resonance and wardrobe also offer manual cloud sync."
   }
 ],
-      questionsKicker: 'GOOD TO KNOW', questionsTitle: 'A few things before you begin.',
+      questionsTitle: 'Common questions', questionsIntro: 'A few things to know before you begin.',
       questions: [
   {
     "q": "Will my local data always be kept?",
@@ -507,7 +529,7 @@ function setLanguage(value: Language): void {
   language.value = value
   document.documentElement.lang = value === 'zh' ? 'zh-CN' : 'en'
   // 标签页标题中英文统一，不再随语言切换
-  document.title = '官网 · 暖立方-无限暖暖工具集'
+  document.title = '暖立方官网 · 无限暖暖工具集｜相册管理、参数码与共鸣衣橱'
   document.querySelector('meta[name="description"]')?.setAttribute('content', value === 'zh'
     ? '暖立方（Nikki³）是无限暖暖玩家工具集，提供无限暖暖相册管理、搭配码解析、家园方案管理、相机参数、共鸣记录、个人衣橱、妆容图鉴与满进动画。查看功能介绍、使用指南并进入在线工具。'
     : 'NikkiCube (Nikki³) is an Infinity Nikki toolkit for photo albums, outfit codes, home plans, camera presets, resonance records, wardrobe tracking, makeup and evolution animations. Explore features, guides and the online app.')
@@ -762,6 +784,62 @@ function handleKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') mobileMenuOpen.value = false
 }
 
+const heroTilt = ref<HTMLDivElement | null>(null)
+let tiltFrame: number | undefined
+let tiltPreference: MediaQueryList | undefined
+let tiltX = 0
+let tiltY = 0
+
+function resetHeroTilt(): void {
+  if (tiltFrame !== undefined) cancelAnimationFrame(tiltFrame)
+  tiltFrame = undefined
+  heroTilt.value?.classList.remove('is-tracking')
+  heroTilt.value?.style.removeProperty('--hero-tilt-x')
+  heroTilt.value?.style.removeProperty('--hero-tilt-y')
+}
+
+const brandCube = ref<HTMLDivElement | null>(null)
+
+function resetBrandCube(): void {
+  const target = brandCube.value
+  target?.classList.remove('is-tracking')
+  target?.style.removeProperty('--cube-rx')
+  target?.style.removeProperty('--cube-ry')
+}
+
+function moveBrandCube(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse' || prefersReducedMotion.value) return
+  const target = brandCube.value
+  if (!target) return
+  const bounds = target.getBoundingClientRect()
+  if (!bounds.width || !bounds.height) return
+  const clamp = (value: number) => Math.max(0, Math.min(1, value))
+  const x = clamp((event.clientX - bounds.left) / bounds.width)
+  const y = clamp((event.clientY - bounds.top) / bounds.height)
+  target.style.setProperty('--cube-rx', `${(0.5 - y) * 20}deg`)
+  target.style.setProperty('--cube-ry', `${(x - 0.5) * 20}deg`)
+  target.classList.add('is-tracking')
+}
+
+function moveHeroTilt(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse' || !tiltPreference?.matches) return
+  // Measure the stationary wrapper, not the rotating card.
+  const target = heroTilt.value
+  if (!target) return
+  const bounds = target.getBoundingClientRect()
+  if (!bounds.width || !bounds.height) return
+  const clamp = (value: number) => Math.max(-1, Math.min(1, value))
+  tiltX = -5 * clamp(((event.clientY - bounds.top) / bounds.height - 0.5) * 2)
+  tiltY = 5 * clamp(((event.clientX - bounds.left) / bounds.width - 0.5) * 2)
+  if (tiltFrame !== undefined) return
+  tiltFrame = requestAnimationFrame(() => {
+    tiltFrame = undefined
+    target.classList.add('is-tracking')
+    target.style.setProperty('--hero-tilt-x', `${tiltX.toFixed(3)}deg`)
+    target.style.setProperty('--hero-tilt-y', `${tiltY.toFixed(3)}deg`)
+  })
+}
+
 onMounted(async () => {
   let savedTheme: string | null = null
   let savedLanguage: string | null = null
@@ -776,6 +854,10 @@ onMounted(async () => {
   motionPreferenceQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   prefersReducedMotion.value = motionPreferenceQuery.matches
   motionPreferenceQuery.addEventListener('change', handleMotionPreferenceChange)
+  tiltPreference = window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+  tiltPreference.addEventListener('change', resetHeroTilt)
+  window.addEventListener('blur', resetHeroTilt)
+  window.addEventListener('blur', resetBrandCube)
   pageVisible.value = document.visibilityState === 'visible'
   document.addEventListener('visibilitychange', handleVisibilityChange)
   window.addEventListener('keydown', handleKeydown)
@@ -793,6 +875,13 @@ onMounted(async () => {
     }, { rootMargin: '600px 0px' })
     galleryLoadObserver.observe(galleryRegion)
   } else startGalleryLoading()
+  // 预加载使用 600px 提前量；播放只观察图片区域与真实视口的交集。
+  if (artGalleryEl && 'IntersectionObserver' in window) {
+    galleryVisibilityObserver = new IntersectionObserver(([entry]) => {
+      galleryInView.value = entry?.isIntersecting ?? false
+    }, { threshold: 0 })
+    galleryVisibilityObserver.observe(artGalleryEl)
+  }
   if ('IntersectionObserver' in window) {
     if (heroRegion.value) {
       heroObserver = new IntersectionObserver(([entry]) => {
@@ -819,6 +908,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  resetHeroTilt()
+  tiltPreference?.removeEventListener('change', resetHeroTilt)
+  window.removeEventListener('blur', resetHeroTilt)
+  window.removeEventListener('blur', resetBrandCube)
+  resetBrandCube()
   window.removeEventListener('keydown', handleKeydown)
   if (galleryTimer !== undefined) window.clearInterval(galleryTimer)
   if (heroTimer !== undefined) window.clearTimeout(heroTimer)
@@ -831,6 +925,7 @@ onBeforeUnmount(() => {
   imageLoadingStopped = true
   galleryPending.length = 0
   galleryLoadObserver?.disconnect()
+  galleryVisibilityObserver?.disconnect()
   heroObserver?.disconnect()
   artGalleryObserver?.disconnect()
 })
@@ -843,7 +938,7 @@ onBeforeUnmount(() => {
     <motion.div class="reading-progress" aria-hidden="true" :style="{ scaleX: pageScrollProgress }" />
     <header class="site-header">
       <a class="brand" href="#top" :aria-label="language === 'zh' ? '暖立方首页' : 'NikkiCube home'" @click="closeMenu">
-        <span class="brand-mark"><img :src="imageSource('/images/brand-mark.png')" alt="" /></span>
+        <span class="brand-mark"><img :src="imageSource('/images/brand-mark.png')" :alt="language === 'zh' ? '暖立方标志' : 'NikkiCube logo'" /></span>
         <span class="brand-name">{{ language === 'zh' ? '暖立方' : 'NikkiCube' }}<small>{{ language === 'zh' ? '无限暖暖工具集' : 'Infinity Nikki Toolkit' }}</small></span>
       </a>
       <nav class="desktop-nav" :aria-label="language === 'zh' ? '页面导航' : 'Page navigation'">
@@ -885,27 +980,84 @@ onBeforeUnmount(() => {
             </div>
           </motion.div>
         </div>
-        <motion.div class="hero-copy" :initial="'hidden'" :animate="'visible'" :variants="heroVariants">
-          <motion.span class="eyebrow" :variants="heroItemVariants"><span class="eyebrow-dot"></span>{{ copy.eyebrow }}</motion.span>
-          <motion.h1 :variants="heroItemVariants">{{ copy.title }}</motion.h1>
-          <motion.p class="hero-description" :variants="heroItemVariants">{{ copy.heroBody }}</motion.p>
-          <motion.div class="hero-actions" :variants="heroItemVariants">
-            <a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a>
-            <a class="button-secondary" href="#screenshots">{{ copy.viewFeatures }} <ArrowDown :size="16" /></a>
+        <div ref="heroTilt" class="hero-copy-wrap" @pointermove="moveHeroTilt" @pointerleave="resetHeroTilt" @pointercancel="resetHeroTilt">
+          <motion.div :initial="'hidden'" :animate="'visible'" :variants="heroVariants">
+            <div class="hero-copy">
+              <motion.h1 :variants="heroItemVariants">{{ copy.title }}</motion.h1>
+              <motion.p class="hero-description" :variants="heroItemVariants">{{ copy.heroBody }}</motion.p>
+              <motion.div class="hero-actions" :variants="heroItemVariants">
+                <a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a>
+                <a class="button-secondary" href="#screenshots">{{ copy.viewFeatures }} <ArrowDown :size="16" /></a>
+              </motion.div>
+              <motion.p class="hero-note" :variants="heroItemVariants"><Sparkles :size="14" /> {{ copy.heroNote }}</motion.p>
+            </div>
           </motion.div>
-          <motion.p class="hero-note" :variants="heroItemVariants"><Sparkles :size="14" /> {{ copy.heroNote }}</motion.p>
-        </motion.div>
+        </div>
         <!-- aria-hidden：数字每几秒就变一次，读屏软件会不停打断，所以整块保持装饰性 -->
         <div v-if="heroHasPhoto" class="hero-index" aria-hidden="true"><span>{{ heroIndexCurrent }}</span><i></i><span>{{ heroIndexTotal }}</span></div>
       </section>
 
-      <motion.section class="trust-strip" :aria-label="language === 'zh' ? '使用特点' : 'Product benefits'" :initial="'hidden'" :while-in-view="'visible'" :variants="featureGridVariants" :in-view-options="{ once: true, amount: 0.4 }">
-        <motion.div v-for="(benefit, index) in copy.benefits" :key="index" class="trust-item" :variants="featureCardVariants"><span class="trust-icon"><component :is="trustIcons[index]" :size="19" aria-hidden="true" /></span><span><strong>{{ benefit.title }}</strong><small>{{ benefit.body }}</small></span></motion.div>
+      <section id="meaning" class="section brand-story" aria-labelledby="meaning-title">
+        <motion.div class="brand-story-copy" v-bind="sectionReveal">
+          <h2 id="meaning-title">{{ copy.meaningTitle }}</h2>
+          <p>{{ copy.meaningBody }}</p>
+          <ol class="brand-story-dimensions">
+            <li v-for="(face, index) in copy.meaningFaces" :key="index">
+              <div class="brand-dimension-heading"><span aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ face }}</strong></div>
+              <small>{{ copy.meaningDetails[index] }}</small>
+            </li>
+          </ol>
+        </motion.div>
+        <div ref="brandCube" class="brand-cube" aria-hidden="true" @pointerenter="moveBrandCube" @pointermove="moveBrandCube" @pointerleave="resetBrandCube" @pointercancel="resetBrandCube">
+          <div class="cube-aura"></div>
+          <motion.div class="cube-shadow" :initial="{ scale: 1, opacity: 1 }" :while-in-view="prefersReducedMotion || !pageVisible ? { scale: 1, opacity: 1 } : { scale: [1, .88, 1], opacity: [1, .65, 1], transition: { duration: 5, ease: 'easeInOut', repeat: Infinity } }" :in-view-options="{ amount: 0.3 }" />
+          <motion.div class="cube-float" :initial="{ y: 0 }" :while-in-view="prefersReducedMotion || !pageVisible ? { y: 0 } : { y: [0, -9, 0], transition: { duration: 5, ease: 'easeInOut', repeat: Infinity } }" :in-view-options="{ amount: 0.3 }">
+            <div class="cube-solid">
+              <div class="cube-face cube-back"></div>
+              <div class="cube-face cube-left"></div>
+              <div class="cube-face cube-bottom"></div>
+              <div class="cube-face cube-front">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16" /></svg>
+                <strong>{{ copy.meaningFaces[1] }}</strong>
+                <small>CREATIONS</small>
+              </div>
+              <div class="cube-face cube-right">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" /></svg>
+                <strong>{{ copy.meaningFaces[2] }}</strong>
+                <small>ARCHIVE</small>
+              </div>
+              <div class="cube-face cube-top">
+                <svg viewBox="0 0 24 24" focusable="false"><rect x="2" y="3" width="20" height="18" rx="3" /><circle cx="16" cy="8" r="2" /><path d="m3 18 6-7 5 5 3-3 5 5" /></svg>
+                <strong>{{ copy.meaningFaces[0] }}</strong>
+                <small>MEMORIES</small>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+        <motion.div class="brand-story-more" v-bind="sectionReveal">
+          <strong>{{ copy.meaningMore }}</strong>
+          <ul>
+            <li v-for="(tool, index) in copy.meaningTools" :key="index">
+              <component :is="meaningToolIcons[index]" :size="18" aria-hidden="true" />
+              <span>{{ tool }}</span>
+            </li>
+          </ul>
+        </motion.div>
+      </section>
+
+      <motion.section class="trust-strip" aria-labelledby="benefits-title" :initial="'hidden'" :while-in-view="'visible'" :variants="featureGridVariants" :in-view-options="{ once: true, amount: 0.4 }">
+        <motion.div class="trust-heading" :variants="featureCardVariants">
+          <h2 id="benefits-title">{{ copy.benefitsTitle }}</h2>
+        </motion.div>
+        <motion.div v-for="(benefit, index) in copy.benefits" :key="index" class="trust-item" :variants="featureCardVariants">
+          <span class="trust-icon"><component :is="trustIcons[index]" :size="20" aria-hidden="true" /></span>
+          <span><strong>{{ benefit.title }}</strong><small>{{ benefit.body }}</small></span>
+        </motion.div>
       </motion.section>
 
       <section id="screenshots" class="section showcase-section">
         <motion.div class="section-heading" v-bind="sectionReveal">
-          <div><span class="eyebrow">{{ copy.previewKicker }}</span><h2>{{ copy.previewTitle }}</h2></div>
+          <div><h2>{{ copy.previewTitle }}</h2></div>
           <p>{{ copy.previewBody }}</p>
         </motion.div>
         <motion.div v-bind="sectionReveal">
@@ -913,11 +1065,10 @@ onBeforeUnmount(() => {
         </motion.div>
       </section>
 
-      <div class="usage-guide" role="region" :aria-label="copy.nav[2]">
+      <div class="usage-guide" role="region" :aria-label="copy.nav[3]">
       <section id="outfit-code-guide" class="tutorial-band">
         <div class="section tutorial-inner">
           <motion.div class="tutorial-copy" v-bind="sectionReveal">
-            <span class="eyebrow">{{ copy.tutorialKicker }}</span>
             <h2>{{ copy.tutorialTitle }}</h2>
             <p class="tutorial-intro">{{ copy.tutorialBody }}</p>
             <ol class="tutorial-steps">
@@ -939,7 +1090,7 @@ onBeforeUnmount(() => {
       </section>
 
       <section id="start" class="section start-section" aria-labelledby="usage-guide-title">
-        <motion.div class="start-header" v-bind="sectionReveal"><span class="eyebrow">{{ copy.startKicker }}</span><h2 id="usage-guide-title">{{ copy.startTitle }}</h2><p>{{ copy.startBody }}</p><a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a><small>{{ copy.appUnavailableNote }}</small></motion.div>
+        <motion.div class="start-header" v-bind="sectionReveal"><h2 id="usage-guide-title">{{ copy.startTitle }}</h2><p>{{ copy.startBody }}</p><a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a><small>{{ copy.appUnavailableNote }}</small></motion.div>
         <motion.ul class="steps-list guide-routes" :initial="'hidden'" :while-in-view="'visible'" :variants="featureGridVariants" :in-view-options="{ once: true, amount: 0.25 }">
           <motion.li v-for="step in copy.startSteps" :key="step.no" :variants="featureCardVariants"><span>{{ step.no }}</span><div><h3>{{ step.title }}</h3><p>{{ step.body }}</p></div><ArrowRight :size="18" /></motion.li>
         </motion.ul>
@@ -949,7 +1100,7 @@ onBeforeUnmount(() => {
 
       <section id="gallery" class="gallery-band">
         <div class="section gallery-inner">
-          <motion.div class="gallery-copy" v-bind="sectionReveal"><span class="eyebrow">{{ copy.galleryKicker }}</span><h2>{{ copy.galleryTitle }}</h2><p>{{ copy.galleryBody }}</p></motion.div>
+          <motion.div class="gallery-copy" v-bind="sectionReveal"><h2>{{ copy.galleryTitle }}</h2><p>{{ copy.galleryBody }}</p></motion.div>
           <motion.div class="gallery-carousel" role="region" tabindex="0" :aria-label="copy.galleryLabel" v-bind="sectionReveal" @keydown="handleGalleryKeydown">
             <div :ref="setArtGalleryEl" class="art-gallery" aria-live="off">
               <motion.div v-for="slot in gallerySlideCount" :key="slot" class="art-placeholder gallery-card" :class="{ 'has-photo': galleryAvailable[slot] }" :style="{ zIndex: galleryCardLayer(slot) }" :animate="galleryCardMotion(slot)" :transition="{ type: 'spring', stiffness: 140, damping: 24, mass: 0.8 }" role="group" aria-roledescription="slide" :aria-label="copy.gallerySlide(slot)" :aria-hidden="slot - 1 !== activeGalleryIndex ? 'true' : 'false'">
@@ -979,19 +1130,24 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section id="faq" class="faq-section">
+      <section id="faq" class="faq-section" aria-labelledby="faq-title">
         <div class="section faq-inner">
-          <motion.div class="faq-heading" v-bind="sectionReveal"><span class="eyebrow">{{ copy.questionsKicker }}</span><h2>{{ copy.questionsTitle }}</h2><p><CircleHelp :size="17" /> {{ language === 'zh' ? '遇到问题？' : 'Need more help?' }} <a :href="links.feedback" target="_blank" rel="noreferrer">{{ copy.report }}</a></p></motion.div>
-          <motion.div class="faq-list" v-bind="sectionReveal">
-            <motion.details v-for="item in copy.questions" :key="item.q" :layout="!prefersReducedMotion" :transition="{ layout: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }"><summary>{{ item.q }}<ChevronDown :size="18" /></summary><p>{{ item.a }}</p></motion.details>
+          <motion.div class="faq-heading" v-bind="sectionReveal">
+            <div><h2 id="faq-title">{{ copy.questionsTitle }}</h2><p class="faq-intro">{{ copy.questionsIntro }}</p></div>
+            <p class="faq-feedback"><CircleHelp :size="17" /> {{ language === 'zh' ? '遇到问题？' : 'Need more help?' }} <a :href="links.feedback" target="_blank" rel="noreferrer">{{ copy.report }}</a></p>
           </motion.div>
+          <div class="faq-columns">
+            <div v-for="(column, index) in [copy.questions.slice(0, Math.ceil(copy.questions.length / 2)), copy.questions.slice(Math.ceil(copy.questions.length / 2))]" :key="index" class="faq-list">
+              <FaqItem v-for="(item, itemIndex) in column" :key="itemIndex" :question="item.q" :answer="item.a" :expanded="expandedFaq === `${index}-${itemIndex}`" @toggle="toggleFaq(`${index}-${itemIndex}`)" />
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="footer-main">
-        <a class="brand footer-brand" href="#top"><span class="brand-mark"><img :src="imageSource('/images/brand-mark.png')" alt="" /></span><span class="brand-name">{{ language === 'zh' ? '暖立方' : 'NikkiCube' }}<small>{{ language === 'zh' ? '无限暖暖工具集' : 'Infinity Nikki Toolkit' }}</small></span></a>
+        <a class="brand footer-brand" href="#top"><span class="brand-mark"><img :src="imageSource('/images/brand-mark.png')" :alt="language === 'zh' ? '暖立方标志' : 'NikkiCube logo'" /></span><span class="brand-name">{{ language === 'zh' ? '暖立方' : 'NikkiCube' }}<small>{{ language === 'zh' ? '无限暖暖工具集' : 'Infinity Nikki Toolkit' }}</small></span></a>
         <p>{{ copy.footerLine }}</p>
         <a class="back-top" href="#top" :aria-label="language === 'zh' ? '返回顶部' : 'Back to top'"><ArrowDown :size="17" /></a>
       </div>

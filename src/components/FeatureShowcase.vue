@@ -245,7 +245,6 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="showcase-side showcase-description">
-        <span class="eyebrow">{{ category.eyebrow }} · {{ category.label[language] }}</span>
         <h3>{{ view.title[language] }}</h3>
         <p>{{ view.body[language] }}</p>
         <ul class="showcase-points"><li v-for="point in view.points[language]" :key="point"><Check :size="16" aria-hidden="true" /><span>{{ point }}</span></li></ul>
