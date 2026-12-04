@@ -5,6 +5,10 @@ const base = process.env.SITE_BASE_PATH || '/'
 if (!base.startsWith('/') || !base.endsWith('/') || base.includes('..') || base.includes('//')) {
   throw new Error('SITE_BASE_PATH must be an absolute path ending in /.')
 }
+// 本地通过现有工具集接口访问共享计数；生产由官网 Pages Function 直连 D1。
+const likeProxy = {
+  '^/api/like$': { target: 'https://nikkicube.pages.dev', changeOrigin: true }
+}
 export default defineConfig({
   base,
   plugins: [vue(), {
@@ -27,6 +31,6 @@ export default defineConfig({
       ].join('\n        '))
     }
   }],
-  server: { host: '127.0.0.1', port: 5180, strictPort: true },
-  preview: { host: '127.0.0.1', port: 4180, strictPort: true }
+  server: { host: '127.0.0.1', port: 5180, strictPort: true, proxy: likeProxy },
+  preview: { host: '127.0.0.1', port: 4180, strictPort: true, proxy: likeProxy }
 })

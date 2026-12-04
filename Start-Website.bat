@@ -57,6 +57,9 @@ if not defined WEBSITE_PORT (
     exit /b 1
 )
 
+echo Likes are connected to the shared live counter through the local API proxy.
+echo Clicking Like updates the same total as the toolkit.
+echo.
 echo Starting the local website at http://localhost:%WEBSITE_PORT%
 start "NikkiWebsite Dev Server" /D "%~dp0" cmd /k "npm run dev -- --port %WEBSITE_PORT%"
 timeout /t 3 /nobreak >nul

@@ -938,15 +938,17 @@ onBeforeUnmount(() => {
     <a class="skip-link" href="#main">{{ language === 'zh' ? '跳转到主要内容' : 'Skip to content' }}</a>
     <motion.div class="reading-progress" aria-hidden="true" :style="{ scaleX: pageScrollProgress }" />
     <header class="site-header">
+      <div class="header-brand-group">
       <a class="brand" href="#top" :aria-label="language === 'zh' ? '暖立方首页' : 'NikkiCube home'" @click="closeMenu">
         <span class="brand-mark"><img :src="imageSource('/images/brand-mark.png')" :alt="language === 'zh' ? '暖立方标志' : 'NikkiCube logo'" /></span>
         <span class="brand-name">{{ language === 'zh' ? '暖立方' : 'NikkiCube' }}<small>{{ language === 'zh' ? '无限暖暖工具集' : 'Infinity Nikki Toolkit' }}</small></span>
       </a>
+        <LikeCounter :language="language" :messages="{ like: language === 'zh' ? '点赞' : 'Like', likeTooltip: language === 'zh' ? '喜欢暖立方？点个赞支持一下，可连续点赞' : 'Like NikkiCube? Show your support — you can like more than once' }" />
+      </div>
       <nav class="desktop-nav" :aria-label="language === 'zh' ? '页面导航' : 'Page navigation'">
         <a v-for="(id, index) in navigationSections" :key="id" :href="`#${id}`" :class="{ active: activeSection === id }" :aria-current="activeSection === id ? 'location' : undefined">{{ copy.nav[index] }}</a>
       </nav>
       <div class="header-tools">
-        <LikeCounter :language="language" :messages="{ like: language === 'zh' ? '点赞' : 'Like', likeTooltip: language === 'zh' ? '喜欢暖立方？点个赞支持一下，可连续点赞' : 'Like NikkiCube? Show your support — you can like more than once' }" />
         <div class="language-switch" role="group" :aria-label="copy.languageLabel">
           <button :class="{ selected: language === 'zh' }" :aria-pressed="language === 'zh'" @click="setLanguage('zh')">中</button>
           <button :class="{ selected: language === 'en' }" :aria-pressed="language === 'en'" @click="setLanguage('en')">EN</button>

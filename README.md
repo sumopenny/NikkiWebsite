@@ -90,4 +90,4 @@ npm run preview
 
 顶栏调用官网同源 `/api/like`。`functions/api/like.ts` 通过 `DB` 直接读写工具集现有 `wxnn-likes` 数据库的 `like_counter` 表（`id=1`）。`wrangler.toml` 已配置同一数据库 ID，不创建新库、不执行迁移、不重置计数，也不依赖工具集网站或跨域配置。
 
-发布时需从项目根目录包含 `functions/` 和 `wrangler.toml`，不能只上传 `dist` 静态文件；部署后确认 Pages 的 `DB` 绑定。`public/_routes.json` 仅让 `/api/like` 进入函数，其余资源保持静态。GitHub Pages 和普通 Vite 开发/预览不运行 Pages Functions，接口不可用时按钮自动隐藏。点赞请求失败时回退本次计数。
+发布时需从项目根目录包含 `functions/` 和 `wrangler.toml`，不能只上传 `dist` 静态文件；部署后确认 Pages 的 `DB` 绑定。`public/_routes.json` 仅让 `/api/like` 进入函数，其余资源保持静态。本地启动脚本、`npm run dev` 和 `npm run preview` 会将 `/api/like` 代理到工具集现有接口，读取并修改同一线上计数，无需 Cloudflare 登录。生产官网仍由自身 Function 直连 D1。GitHub Pages 不运行 Pages Functions，接口不可用时按钮自动隐藏。点赞请求失败时回退本次计数。
