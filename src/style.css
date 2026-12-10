@@ -277,7 +277,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .brand-story-more ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: 0; padding: 0; list-style: none; }
 .brand-story-more li { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: 14px; }
 .brand-story-more li svg { flex: 0 0 auto; color: var(--accent-deep); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+/* 展开状态由鼠标悬停或触屏点击控制，不能限定为精细指针设备。 */
+@media (prefers-reduced-motion: no-preference) {
   .cube-solid { transition: transform 420ms cubic-bezier(.18, .8, .25, 1); }
   .cube-face { transition: transform 650ms cubic-bezier(.2, .8, .2, 1), border-radius 650ms ease, opacity 450ms ease, box-shadow 300ms ease; }
   .brand-cube.is-tracking .cube-solid { transition-duration: 170ms; }
