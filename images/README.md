@@ -35,6 +35,8 @@
 | 文件名（`screenshots/` 下） | 界面 |
 | --- | --- |
 | `desktop-home.webp` | 桌面首页 |
+| `mobile-home.webp` | 手机主页（保留竖屏比例，完整展示） |
+| `redeem-codes.webp` | 兑换码与提醒 |
 | `character-profile.webp` | 角色资料与头像框 |
 | `evolution-animation.webp` | 满进动画 |
 | `album-entry.webp` | 相册打开入口 |

@@ -19,6 +19,7 @@ import {
   CircleUserRound,
   Clock,
   Eraser,
+  Ticket,
   Sparkles,
   Sun,
   X
@@ -104,7 +105,7 @@ const featureCardVariants = {
 }
 
 const trustIcons = [ShieldCheck, MonitorSmartphone, DatabaseBackup]
-const meaningToolIcons = [CircleUserRound, Clock, Eraser]
+const meaningToolIcons = [Ticket, CircleUserRound, Clock, Eraser]
 
 const links = {
   app: 'https://nikkicube.pages.dev/',
@@ -113,7 +114,7 @@ const links = {
   feedback: 'https://xhslink.cn/o/57r27sFj6zH',
   githubReadme: 'https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README.md',
   gitee: 'https://gitee.com/sumopenny/Infinity-Nikki-Toolkit',
-  giteeReadme: 'https://gitee.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README.md'
+  githubReadmeEn: 'https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README_EN.md'
 }
 
 const copy = computed(() => getPageCopy(language.value, gallerySlideCount))
@@ -269,12 +270,25 @@ function resetHeroTilt(): void {
 }
 
 const brandCube = ref<HTMLDivElement | null>(null)
+const brandCubeExpanded = ref(false)
 
 function resetBrandCube(): void {
+  brandCubeExpanded.value = false
   const target = brandCube.value
   target?.classList.remove('is-tracking')
   target?.style.removeProperty('--cube-rx')
   target?.style.removeProperty('--cube-ry')
+}
+
+/** 触屏和键盘点击切换展开；触屏离开事件不收回，保持三个面的分离效果。 */
+function activateBrandCube(event: MouseEvent | KeyboardEvent): void {
+  if (prefersReducedMotion.value || (event.detail > 0 && (event as PointerEvent).pointerType === 'mouse')) return
+  const target = brandCube.value
+  if (!target) return
+  brandCubeExpanded.value = !brandCubeExpanded.value
+  target.style.removeProperty('--cube-rx')
+  target.style.removeProperty('--cube-ry')
+  target.classList.toggle('is-tracking', brandCubeExpanded.value)
 }
 
 function moveBrandCube(event: PointerEvent): void {
@@ -475,7 +489,7 @@ onBeforeUnmount(() => {
             </li>
           </ol>
         </motion.div>
-        <div ref="brandCube" class="brand-cube" aria-hidden="true" @pointerenter="moveBrandCube" @pointermove="moveBrandCube" @pointerleave="resetBrandCube" @pointercancel="resetBrandCube">
+        <div ref="brandCube" class="brand-cube" role="button" tabindex="0" :aria-pressed="brandCubeExpanded" :aria-label="language === 'zh' ? '展开或收起立方体' : 'Expand or collapse the cube'" @click="activateBrandCube" @keydown.enter.prevent="activateBrandCube" @keydown.space.prevent="activateBrandCube" @blur="resetBrandCube" @pointerenter="moveBrandCube" @pointermove="moveBrandCube" @pointerleave="$event.pointerType === 'mouse' && resetBrandCube()" @pointercancel="resetBrandCube">
           <div class="cube-aura"></div>
           <motion.div class="cube-shadow" :initial="{ scale: 1, opacity: 1 }" :while-in-view="prefersReducedMotion || !pageVisible ? { scale: 1, opacity: 1 } : { scale: [1, .88, 1], opacity: [1, .65, 1], transition: { duration: 5, ease: 'easeInOut', repeat: Infinity } }" :in-view-options="{ amount: 0.3 }" />
           <motion.div class="cube-float" :initial="{ y: 0 }" :while-in-view="prefersReducedMotion || !pageVisible ? { y: 0 } : { y: [0, -9, 0], transition: { duration: 5, ease: 'easeInOut', repeat: Infinity } }" :in-view-options="{ amount: 0.3 }">
@@ -618,7 +632,7 @@ onBeforeUnmount(() => {
         <p>{{ copy.footerLine }}</p>
         <a class="back-top" href="#top" :aria-label="language === 'zh' ? '返回顶部' : 'Back to top'"><ArrowDown :size="17" /></a>
       </div>
-      <div class="footer-bottom"><span>© {{ new Date().getFullYear() }} NikkiCube</span><span>{{ copy.disclaimer }}</span><div class="footer-links"><a :href="links.github" target="_blank" rel="noreferrer">GitHub <ExternalLink :size="13" /></a><a :href="links.gitee" target="_blank" rel="noreferrer">Gitee <ExternalLink :size="13" /></a><a :href="links.app" target="_blank" rel="noreferrer">{{ language === 'zh' ? '访问' : 'Visit app' }} <ExternalLink :size="13" /></a><a :href="language === 'zh' ? links.githubReadme : links.giteeReadme" target="_blank" rel="noreferrer"><BookOpen :size="13" /> README</a></div></div>
+      <div class="footer-bottom"><span>© {{ new Date().getFullYear() }} NikkiCube</span><span>{{ copy.disclaimer }}</span><div class="footer-links"><a :href="links.github" target="_blank" rel="noreferrer">GitHub <ExternalLink :size="13" /></a><a :href="links.gitee" target="_blank" rel="noreferrer">Gitee <ExternalLink :size="13" /></a><a :href="links.app" target="_blank" rel="noreferrer">{{ language === 'zh' ? '访问' : 'Visit app' }} <ExternalLink :size="13" /></a><a :href="language === 'zh' ? links.githubReadme : links.githubReadmeEn" target="_blank" rel="noreferrer"><BookOpen :size="13" /> README</a></div></div>
     </footer>
 
   </div>

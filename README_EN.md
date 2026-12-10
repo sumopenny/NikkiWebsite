@@ -43,7 +43,7 @@ The homepage has a self-referencing canonical; `public/robots.txt` references `p
 ## Assets
 
 - Keep source WebP files in the project-root `images/` directory, outside the public deployment tree. Hero photos are in `images/hero/`. Light hero photos use `1.webp`–`10.webp`, dark photos use `11.webp`–`20.webp`, and gallery photos in `images/gallerys/` use `gallery-1.webp`–`gallery-10.webp`.
-- Feature previews cover Desktop home, Album, Outfit codes, Home schemes, Camera presets, Nikki Archive, and Backup & tools. They include character profiles, evolution animations, animated avatar frames and outfit insights. Content lives in `src/data/showcase.ts`; screenshots belong in `images/screenshots/`. New desktop home, character profile, evolution animation and album entry screenshots are connected, and eight existing screenshots are updated. Features without screenshots retain text illustrations.
+- Feature previews cover Home & profile, Album, Outfit codes, Home schemes, Camera presets, Nikki Archive, and Backup & tools. They include character profiles, evolution animations, animated avatar frames and outfit insights. Content lives in `src/data/showcase.ts`; screenshots belong in `images/screenshots/`. New desktop home, character profile, evolution animation and album entry screenshots are connected, and eight existing screenshots are updated. Mobile home and redeem-code notices include app screenshots. Other features without screenshots retain text illustrations.
 - The tutorial source is `images/auto-update-outfit-code.webp`, displayed at its original portrait ratio with a link to the complete image.
 - The brand image is `public/images/brand-mark.png`; browser icons are `public/favicon.ico` and `public/favicon.svg`.
 - Optionally archive JPEG/JPG originals under `images/originals/`. With Python and Pillow installed, run `python scripts/convert_webp.py` to regenerate source WebP files. Archives are not published.
@@ -51,7 +51,7 @@ The homepage has a self-referencing canonical; `public/robots.txt` references `p
 
 ## Page content
 
-The website presents photos and inspiration, collection records, backups and everyday tools. Getting started covers saving ideas, importing an archive, connecting a desktop album and backing up data. FAQ explains folder backup, all-data ZIP, manual cloud sync and migration from the old URL. Read the toolkit [Chinese README](https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README.md) or [English README](https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README_EN.md) for detailed instructions.
+The website presents photos and inspiration, collection records, backups and everyday tools. Getting started covers saving ideas, importing an archive, connecting a desktop album and backing up data. FAQ covers bookmarking module URLs, folder backup, all-data ZIP, manual cloud sync and migration from the old URL. Read the toolkit [Chinese README](https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README.md) or [English README](https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README_EN.md) for detailed instructions.
 
 ## Motion and accessibility
 

@@ -16,7 +16,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       meaningFaces: ['相册管理', '游戏码管理', '暖暖档案'],
       meaningDetails: ['相册浏览 · 图片解析', '搭配 · 家园 · 相机参数', '共鸣 · 衣橱 · 图鉴 · 动画'],
       meaningMore: '不止于此',
-      meaningTools: ['头像模拟器', '抽卡吉时', '专项清理'],
+      meaningTools: ['兑换码', '头像模拟器', '抽卡吉时', '专项清理'],
       benefitsTitle: '轻松使用，安心珍藏。',
       benefits: [
         { title: '照片留在本地', body: '本地浏览与解析，原图无需上传。' },
@@ -70,6 +70,10 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       questionsTitle: '常见问题', questionsIntro: '开始使用前，你可能想了解这些。',
       questions: [
   {
+    "q": "如何下次直接打开常用模块？",
+    "a": "进入搭配码、家园方案、相机参数或暖暖档案的对应页面后，收藏浏览器地址栏中的网址，下次即可直接打开该模块。刷新会保留当前页面，也支持浏览器前进和后退。"
+  },
+  {
     "q": "本地数据会一直保留吗？",
     "a": "数据保存在当前浏览器。清除本站数据、使用清理工具或卸载浏览器可能导致数据丢失；换浏览器或设备时不会自动带过去。建议定期导出备份，电脑端可开启自动备份；共鸣记录与衣橱可手动云同步。安装应用也不能替代备份。"
   },
@@ -83,7 +87,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
   },
   {
     "q": "手机上可以使用哪些功能？",
-    "a": "手机主页可查看角色资料，进入搭配码、家园方案、相机参数和暖暖档案，并查看数据迁移指引。解析照片或代码、制作头像和抽卡吉时，也可从顶部“工具”菜单打开。相册目录管理、游戏搭配自动接收和专项清理需要支持目录授权的电脑浏览器。"
+    "a": "手机主页可查看角色资料，进入搭配码、家园方案、相机参数和暖暖档案，并查看数据迁移指引。解析照片或代码、查看兑换码、制作头像和抽卡吉时，也可从顶部“工具”菜单打开。相册目录管理、游戏搭配自动接收和专项清理需要支持目录授权的电脑浏览器。"
   },
   {
     "q": "如何把电脑数据迁移到手机？",
@@ -131,7 +135,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       meaningFaces: ['Albums', 'Game codes', 'Nikki Archive'],
       meaningDetails: ['Photo browsing · Image parsing', 'Outfits · Home · Camera presets', 'Resonance · Wardrobe · Catalogs · Animations'],
       meaningMore: 'And more',
-      meaningTools: ['Avatar simulator', 'Lucky pull times', 'Targeted cleanup'],
+      meaningTools: ['Redeem codes', 'Avatar simulator', 'Lucky pull times', 'Targeted cleanup'],
       benefitsTitle: 'Easy to use, yours to keep.',
       benefits: [
         { title: 'Photos stay local', body: 'Browse and parse photos locally, without uploading originals.' },
@@ -185,6 +189,10 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       questionsTitle: 'Common questions', questionsIntro: 'A few things to know before you begin.',
       questions: [
   {
+    "q": "How can I open a favorite module directly?",
+    "a": "Open the desired outfits, home schemes, camera presets or Nikki Archive page and bookmark its address. The bookmark opens that module directly. Refresh keeps the current page, and browser Back and Forward work too."
+  },
+  {
     "q": "Will my local data always be kept?",
     "a": "Data is stored in the current browser. Clearing site data, cleanup tools or uninstalling the browser may erase it. Changing browsers or devices does not transfer it automatically. Export backups regularly or enable desktop auto backup; resonance and wardrobe can be synced manually. Installing the app does not replace a backup."
   },
@@ -198,7 +206,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
   },
   {
     "q": "Which features work on a phone?",
-    "a": "The mobile home page shows your character profile, shortcuts to outfits, home schemes, camera presets and Nikki Archive, plus data transfer guidance. Photo/code parsers, avatar creation and lucky times are also available in the top Tools menu. Folder-based albums, automatic game outfit imports and targeted cleanup require a desktop browser with folder access."
+    "a": "The mobile home page shows your character profile, shortcuts to outfits, home schemes, camera presets and Nikki Archive, plus data transfer guidance. Photo/code parsers, redeem codes, avatar creation and lucky times are also available in the top Tools menu. Folder-based albums, automatic game outfit imports and targeted cleanup require a desktop browser with folder access."
   },
   {
     "q": "How do I move desktop data to my phone?",

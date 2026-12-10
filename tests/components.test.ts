@@ -4,6 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import FeatureShowcase from '../src/components/FeatureShowcase.vue'
 import LikeCounter from '../src/components/LikeCounter.vue'
 import { imageSource, imageSrcset } from '../src/imageAssets'
+import { showcaseCategories } from '../src/data/showcase'
 
 vi.mock('motion-v', () => ({
   motion: { button: defineComponent({ setup: (_, { slots, attrs }) => () => h('button', attrs, slots.default?.()) }) },
@@ -67,11 +68,15 @@ it('skips failed originals reactively, retains the displayed image, and retries 
   await wrapper.get('.showcase-image-button').trigger('click')
   FakeImage.instances[0]!.onload!(); await flushPromises()
   const dialog = document.querySelector('dialog')!
-  ;(dialog.querySelector('.preview-next') as HTMLButtonElement).click()
-  await flushPromises()
-  FakeImage.instances[1]!.onerror!()
-  FakeImage.instances[2]!.onerror!()
-  await flushPromises()
+  for (const view of showcaseCategories[0]!.views.slice(1).filter(view => view.image)) {
+    const firstAttempt = FakeImage.instances.length
+    ;(dialog.querySelector('.preview-next') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(FakeImage.instances[firstAttempt]!.src).toBe(imageSource(view.image!))
+    FakeImage.instances[firstAttempt]!.onerror!()
+    FakeImage.instances[firstAttempt + 1]!.onerror!()
+    await flushPromises()
+  }
   expect((dialog.querySelector('.preview-next') as HTMLButtonElement).disabled).toBe(true)
   expect(dialog.querySelector('img')!.getAttribute('src')).toBe(imageSource('/images/screenshots/desktop-home.webp'))
   ;(dialog.querySelector('.preview-close') as HTMLButtonElement).click()

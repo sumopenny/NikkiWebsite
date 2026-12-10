@@ -43,7 +43,7 @@ npm run preview
 ## 素材
 
 - 源图片统一放在项目根目录的 `images/`，不会复制进部署目录。首屏图片放在 `images/hero/`，浅色使用 `1.webp`～`10.webp`，深色使用 `11.webp`～`20.webp`；画廊图片放在 `images/gallerys/`，使用 `gallery-1.webp`～`gallery-10.webp`。
-- 功能预览按桌面首页、相册管理、搭配码、家园方案、相机参数、暖暖档案、备份与工具七类组织，补充角色资料、满进动画、动态头像框和新版搭配总结。数据与截图路径在 `src/data/showcase.ts`，截图放在 `images/screenshots/`。已接入桌面首页、角色资料、满进动画及相册打开入口的新截图，并更新八张现有截图；其余无截图功能沿用文字示意。
+- 功能预览按首页与角色、相册管理、搭配码、家园方案、相机参数、暖暖档案、备份与工具七类组织，补充角色资料、满进动画、动态头像框和新版搭配总结。数据与截图路径在 `src/data/showcase.ts`，截图放在 `images/screenshots/`。已接入桌面首页、角色资料、满进动画及相册打开入口的新截图，并更新八张现有截图；手机主页与兑换码提醒已接入实机截图，其余无截图功能沿用文字示意。
 - 教程图为 `images/auto-update-outfit-code.webp`，保留原始纵向比例，支持打开完整图片。
 - 品牌图标位于 `public/images/brand-mark.png`，浏览器图标位于 `public/favicon.ico` 与 `public/favicon.svg`。
 - 原始 JPEG/JPG 可选归档在 `images/originals/`。安装 Python 与 Pillow 后，可使用 `python scripts/convert_webp.py` 转成源 WebP；归档文件不发布。
@@ -51,7 +51,7 @@ npm run preview
 
 ## 页面内容
 
-官网按整理照片与灵感、浏览收集档案、备份与日常工具组织介绍。使用指南涵盖直接收藏、导入档案、连接电脑相册及数据备份；常见问题区分目录备份、全部数据 ZIP 和手动云同步，并说明从旧网址迁移到新网址。详细操作请阅读主项目的[中文 README](https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README.md)或[英文 README](https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README_EN.md)。
+官网按整理照片与灵感、浏览收集档案、备份与日常工具组织介绍。使用指南涵盖直接收藏、导入档案、连接电脑相册及数据备份；常见问题补充常用模块网址收藏指引，并区分目录备份、全部数据 ZIP 和手动云同步，并说明从旧网址迁移到新网址。详细操作请阅读主项目的[中文 README](https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README.md)或[英文 README](https://github.com/sumopenny/Infinity-Nikki-Toolkit/blob/main/README_EN.md)。
 
 ## 动效与无障碍
 

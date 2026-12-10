@@ -182,5 +182,6 @@ it('preloads category defaults before remaining screenshots, without duplicates'
   expect(new Set(images).size).toBe(images.length)
   expect(images).not.toContain(current)
   const slow = screenshotSources([showcaseCategories[0]!], current)
-  expect(slow).toEqual(showcaseCategories[0]!.views.slice(1).map(v => v.image))
+  expect(slow).toEqual(showcaseCategories[0]!.views.slice(1).map(v => v.image).filter(Boolean))
+  expect(images).not.toContain(null)
 })

@@ -24,8 +24,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
   {
     "id": "desktop",
     "label": {
-      "zh": "桌面首页",
-      "en": "Desktop home"
+      "zh": "首页与角色",
+      "en": "Home & profile"
     },
     "views": [
       {
@@ -45,12 +45,12 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "points": {
           "zh": [
             "最多保存 10 张自定义壁纸，支持选择、拖入或粘贴图片",
-            "水波效果可按喜好开关",
+            "水波效果可开关，并可调整强度与消退速度",
             "查看自动备份提醒，及时处理异常"
           ],
           "en": [
             "Save up to 10 custom wallpapers by choosing, dragging in or pasting photos",
-            "Turn the water effect on or off",
+            "Toggle water effects and adjust their strength and fade speed",
             "Check automatic backup reminders and issues"
           ]
         },
@@ -62,6 +62,56 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "壁纸与入口界面截图",
           "en": "Wallpaper and shortcuts interface screenshot"
+        }
+      },
+      {
+        "id": "mobile-home",
+        "label": {
+          "zh": "手机主页",
+          "en": "Mobile home"
+        },
+        "title": {
+          "zh": "随身打开你的暖暖日常",
+          "en": "Your Nikki essentials, on the go"
+        },
+        "body": {
+          "zh": "在手机主页查看角色资料，快速进入收藏与档案，也能查看新兑换码提醒和暖立方官网入口。",
+          "en": "View your character profile, open collections and archives, and find new-code notices and the NikkiCube website link from the mobile home page."
+        },
+        "points": {
+          "zh": [
+            "快速进入搭配码、家园方案、相机参数与暖暖档案",
+            "快捷打开兑换码、头像模拟器与抽卡吉时",
+            "查看使用帮助和跨设备数据迁移指引"
+          ],
+          "en": [
+            "Open outfits, home schemes, camera presets and Nikki Archive",
+            "Quick access to redeem codes, avatar creation and lucky times",
+            "Find help and cross-device data transfer guidance"
+          ]
+        },
+        "note": {
+          "zh": "新兑换码提醒显示在站内主页；兑换标记保存在当前浏览器。",
+          "en": "New-code notices appear on the home page; redemption marks are stored in the current browser."
+        },
+        "image": "/images/screenshots/mobile-home.webp",
+        "alt": {
+          "zh": "手机主页：角色查询、新兑换码提醒与功能入口",
+          "en": "Mobile home with character lookup, new-code notices and feature shortcuts"
+        },
+        "schematicItems": {
+          "zh": [
+            "角色资料",
+            "收藏与档案",
+            "新兑换码提醒",
+            "暖立方官网"
+          ],
+          "en": [
+            "Character profile",
+            "Collections & archive",
+            "New-code notices",
+            "NikkiCube website"
+          ]
         }
       },
       {
@@ -619,8 +669,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           ]
         },
         "note": {
-          "zh": "解析入口也可通过手机访问。",
-          "en": "The parser entry is also accessible on a phone."
+          "zh": "染色条件同时考虑染色盘要求与服装形态，按更高要求显示；例如使用二进服装时，即使染色盘一进解锁，也会显示“二进可染”。",
+          "en": "Dye requirements account for both the palette and the clothing form, showing the higher requirement. A second-evolution piece requires the second evolution even if its palette unlocks at the first."
         },
         "image": "/images/screenshots/outfit-code.webp",
         "alt": {
@@ -695,22 +745,22 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "points": {
           "zh": [
             "所属套装与套装图片",
-            "进化或焕新状态、可染条件",
+            "切换进化或焕新形态，查看对应详情与可染条件",
             "实际染色的区域、染色盘与色号",
             "点击“所属套装”旁的跳转图标，打开套装详情",
             "妆容部件显示对应全妆名称，并可跳转查看"
           ],
           "en": [
             "Related outfit and outfit image",
-            "Evolution or renewal state and dye requirements",
+            "Switch evolution or renewal forms to inspect their details and dye requirements",
             "Applied dye regions, palettes and color codes",
             "Click the link icon beside the outfit name to open outfit details",
             "View the related full makeup name and open its details"
           ]
         },
         "note": {
-          "zh": "未染色时隐藏染色区域；自定义饰品参数请以游戏内结果为准。",
-          "en": "Dye regions are hidden when unused. Check customized accessory values against the in-game results."
+          "zh": "切回搭配码中的穿戴部件会保留原染色，其他形态展示自身详情；未染色时隐藏染色区域，自定义饰品参数以游戏内结果为准。",
+          "en": "Returning to the piece worn in the code preserves its dyes; other forms show their own details. Unused dye regions are hidden. Check customized accessory values against the game."
         },
         "image": "/images/screenshots/outfit-parts.webp",
         "alt": {
@@ -1475,94 +1525,52 @@ export const showcaseCategories: ShowcaseCategory[] = [
     },
     "views": [
       {
-        "id": "directory-backup",
+        "id": "redeem-codes",
         "label": {
-          "zh": "目录自动备份",
-          "en": "Folder auto backup"
-        },
-        "caption": {
-          "zh": "电脑自动备份",
-          "en": "Desktop auto backup"
+          "zh": "兑换码与提醒",
+          "en": "Redeem codes & notices"
         },
         "title": {
-          "zh": "把灵感，自动备份到电脑",
-          "en": "Automatically back up your inspiration"
+          "zh": "不错过旅途中的小福利",
+          "en": "Keep up with little rewards along the way"
         },
         "body": {
-          "zh": "在电脑端“数据备份”选择专用空文件夹，按需开启搭配码、家园方案和相机参数的自动备份。",
-          "en": "Choose a dedicated empty folder in Data backup on desktop, then enable automatic backups for outfits, home schemes and camera presets."
+          "zh": "查看未过期的兑换码、奖励内容和有效期，一键复制，并记录自己的兑换情况。电脑和手机主页会提示新发现的兑换码。",
+          "en": "Browse unexpired codes, rewards and expiry dates, copy codes with one click and track their use. Desktop and mobile home pages highlight newly discovered codes."
         },
         "points": {
           "zh": [
-            "三个模块分别开关，查看备份状态",
-            "数据变化时增量写入目录副本",
-            "支持立即备份、检查完整性及从目录恢复"
+            "从“工具 → 兑换码”打开，手机主页也有快捷入口",
+            "按全部、未兑换或已兑换筛选",
+            "复制后自动标记为已兑换，也可手动调整"
           ],
           "en": [
-            "Enable modules separately and check backup status",
-            "Write changes incrementally to the folder copy",
-            "Back up now, check integrity or restore from the folder"
+            "Open Tools → Redeem codes, or use the mobile home shortcut",
+            "Filter by All, Unredeemed or Redeemed",
+            "Copying marks a code as redeemed; you can change the mark manually"
           ]
         },
         "note": {
-          "zh": "网页运行且目录授权有效时更新。目录保留最新状态，删除也会同步，不保留历史版本；不包含相册原图、共鸣和衣橱。",
-          "en": "Updates while the app is running with valid folder access. The copy keeps the latest state, including deletions, without version history. Original photos, resonance and wardrobe are excluded."
+          "zh": "“已兑换”仅是当前浏览器中的使用记录，不代表已在游戏内成功兑换；新码提醒显示在站内，不是后台推送。",
+          "en": "Redeemed is a usage mark in the current browser, not confirmation of successful in-game redemption. New-code notices appear within the app, not as background push notifications."
         },
-        "image": "/images/screenshots/directory-backup.webp",
+        "image": "/images/screenshots/redeem-codes.webp",
         "alt": {
-          "zh": "电脑自动备份",
-          "en": "Desktop auto backup"
-        }
-      },
-      {
-        "id": "resonance-cloud",
-        "label": {
-          "zh": "数据同步",
-          "en": "Data sync"
-        },
-        "caption": {
-          "zh": "暖暖档案数据同步",
-          "en": "Archive data sync"
-        },
-        "title": {
-          "zh": "换一台设备，档案也能接着用",
-          "en": "Keep your archive across devices"
-        },
-        "body": {
-          "zh": "登录同一账号，可单独或一起上传、下载共鸣记录与个人衣橱，在电脑和手机之间手动同步档案数据。",
-          "en": "Sign in with the same account to upload or download resonance and wardrobe separately or together across desktop and mobile."
-        },
-        "points": {
-          "zh": [
-            "共鸣记录与个人衣橱均支持云端存档",
-            "按模块选择上传或下载，确认前核对数据",
-            "支持删除云端存档，本地数据不受影响"
-          ],
-          "en": [
-            "Cloud saves for both resonance records and wardrobe",
-            "Choose modules to upload or download and review before confirming",
-            "Delete cloud saves without affecting local data"
-          ]
-        },
-        "note": {
-          "zh": "同步需手动触发，登录及本地修改不会自动上传。",
-          "en": "Sync is manual; signing in and local edits do not automatically upload data."
-        },
-        "image": "/images/screenshots/data-sync.webp",
-        "alt": {
-          "zh": "暖暖档案数据同步界面截图",
-          "en": "Archive data sync interface screenshot"
+          "zh": "兑换码窗口：奖励、有效期、复制按钮与兑换标记",
+          "en": "Redeem codes with rewards, expiry dates, copy buttons and usage marks"
         },
         "schematicItems": {
           "zh": [
-            "共鸣记录与个人衣橱均支持云端存档",
-            "按模块选择上传或下载，确认前核对数据",
-            "支持删除云端存档，本地数据不受影响"
+            "奖励与有效期",
+            "一键复制",
+            "兑换记录",
+            "主页新码提醒"
           ],
           "en": [
-            "Cloud saves for resonance and wardrobe",
-            "Select modules to sync manually",
-            "Delete cloud saves without affecting local data"
+            "Rewards & expiry",
+            "One-click copy",
+            "Usage marks",
+            "Home-page notices"
           ]
         }
       },
@@ -1713,8 +1721,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Open NikkiCube from your home screen"
         },
         "body": {
-          "zh": "通过“更多 → 安装应用”，按设备指引添加到手机主屏幕或电脑桌面。",
-          "en": "Open More → Install app and follow the device guide to add NikkiCube to your home screen or desktop."
+          "zh": "在“更多”的“应用维护”分组中选择“安装应用”，按设备指引添加到手机主屏幕或电脑桌面。",
+          "en": "Under More, find the App maintenance group and choose Install app. Follow the device guide to add NikkiCube to your home screen or desktop."
         },
         "points": {
           "zh": [
@@ -1736,6 +1744,98 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "安装应用",
           "en": "Install app"
+        }
+      },
+      {
+        "id": "directory-backup",
+        "label": {
+          "zh": "目录自动备份",
+          "en": "Folder auto backup"
+        },
+        "caption": {
+          "zh": "电脑自动备份",
+          "en": "Desktop auto backup"
+        },
+        "title": {
+          "zh": "把灵感，自动备份到电脑",
+          "en": "Automatically back up your inspiration"
+        },
+        "body": {
+          "zh": "在电脑端“数据备份”选择专用空文件夹，按需开启搭配码、家园方案和相机参数的自动备份。",
+          "en": "Choose a dedicated empty folder in Data backup on desktop, then enable automatic backups for outfits, home schemes and camera presets."
+        },
+        "points": {
+          "zh": [
+            "三个模块分别开关，查看备份状态",
+            "数据变化时增量写入目录副本",
+            "支持立即备份、检查完整性及从目录恢复"
+          ],
+          "en": [
+            "Enable modules separately and check backup status",
+            "Write changes incrementally to the folder copy",
+            "Back up now, check integrity or restore from the folder"
+          ]
+        },
+        "note": {
+          "zh": "网页运行且目录授权有效时更新。目录保留最新状态，删除也会同步，不保留历史版本；不包含相册原图、共鸣和衣橱。",
+          "en": "Updates while the app is running with valid folder access. The copy keeps the latest state, including deletions, without version history. Original photos, resonance and wardrobe are excluded."
+        },
+        "image": "/images/screenshots/directory-backup.webp",
+        "alt": {
+          "zh": "电脑自动备份",
+          "en": "Desktop auto backup"
+        }
+      },
+      {
+        "id": "resonance-cloud",
+        "label": {
+          "zh": "数据同步",
+          "en": "Data sync"
+        },
+        "caption": {
+          "zh": "暖暖档案数据同步",
+          "en": "Archive data sync"
+        },
+        "title": {
+          "zh": "换一台设备，档案也能接着用",
+          "en": "Keep your archive across devices"
+        },
+        "body": {
+          "zh": "登录同一账号，可单独或一起上传、下载共鸣记录与个人衣橱，在电脑和手机之间手动同步档案数据。",
+          "en": "Sign in with the same account to upload or download resonance and wardrobe separately or together across desktop and mobile."
+        },
+        "points": {
+          "zh": [
+            "共鸣记录与个人衣橱均支持云端存档",
+            "按模块选择上传或下载，确认前核对数据",
+            "支持删除云端存档，本地数据不受影响"
+          ],
+          "en": [
+            "Cloud saves for both resonance records and wardrobe",
+            "Choose modules to upload or download and review before confirming",
+            "Delete cloud saves without affecting local data"
+          ]
+        },
+        "note": {
+          "zh": "同步需手动触发，登录及本地修改不会自动上传。",
+          "en": "Sync is manual; signing in and local edits do not automatically upload data."
+        },
+        "image": "/images/screenshots/data-sync.webp",
+        "alt": {
+          "zh": "暖暖档案数据同步界面截图",
+          "en": "Archive data sync interface screenshot"
+        },
+        "schematicItems": {
+          "zh": [
+            "共鸣记录与个人衣橱均支持云端存档",
+            "按模块选择上传或下载，确认前核对数据",
+            "支持删除云端存档，本地数据不受影响"
+          ],
+          "en": [
+            "Cloud saves for resonance and wardrobe",
+            "Select modules to sync manually",
+            "Delete cloud saves without affecting local data"
+          ]
         }
       }
     ]
