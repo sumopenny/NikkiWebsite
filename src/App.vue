@@ -671,6 +671,10 @@ onBeforeUnmount(() => {
         <p>{{ copy.footerLine }}</p>
         <a class="back-top" href="#top" :aria-label="language === 'zh' ? '返回顶部' : 'Back to top'"><ArrowDown :size="17" /></a>
       </div>
+      <nav class="footer-friends" aria-labelledby="footer-friends-title">
+        <h2 id="footer-friends-title">{{ copy.footerFriends }}</h2>
+        <a href="http://meow.qianqianlulu.cn" target="_blank" rel="noopener noreferrer"><span lang="zh-CN">喵星图</span><ExternalLink :size="13" aria-hidden="true" /></a>
+      </nav>
       <div class="footer-bottom"><span>© {{ new Date().getFullYear() }} NikkiCube</span><span>{{ copy.disclaimer }}</span><div class="footer-links"><a :href="links.github" target="_blank" rel="noreferrer">GitHub <ExternalLink :size="13" /></a><a :href="links.gitee" target="_blank" rel="noreferrer">Gitee <ExternalLink :size="13" /></a><a :href="links.app" target="_blank" rel="noreferrer">{{ language === 'zh' ? '访问' : 'Visit app' }} <ExternalLink :size="13" /></a><a :href="language === 'zh' ? links.githubReadme : links.githubReadmeEn" target="_blank" rel="noreferrer"><BookOpen :size="13" /> README</a></div></div>
     </footer>
 
