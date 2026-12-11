@@ -121,6 +121,9 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       report: '反馈问题-小红书',
       footerLine: '为每一张心动留个位置。', disclaimer: '独立社区项目 · 与《无限暖暖》官方无隶属或背书关系',
       themeLight: '浅色主题', themeDark: '深色主题', languageLabel: '切换语言',
+      themeHintTitle: '点亮另一面的暖暖',
+      themeHintBody: '切换深浅模式，看看另一套背景图',
+      themeHintClose: '关闭主题提示',
       menuOpen: '打开导航菜单', menuClose: '关闭导航菜单',
       appUnavailableNote: '若网站暂时无法访问，可能是网络原因，请尝试刷新页面、切换 Wi-Fi 或移动数据，也可稍后再试。'
     }
@@ -240,6 +243,9 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       report: 'Feedback on Xiaohongshu',
       footerLine: 'A little place for every lovely moment.', disclaimer: 'Independent community project · Not affiliated with or endorsed by Infinity Nikki',
       themeLight: 'Light theme', themeDark: 'Dark theme', languageLabel: 'Switch language',
+      themeHintTitle: 'See another side of Nikki',
+      themeHintBody: 'Switch themes to see a different set of backgrounds.',
+      themeHintClose: 'Dismiss theme tip',
       menuOpen: 'Open navigation menu', menuClose: 'Close navigation menu',
       appUnavailableNote: 'If the website is temporarily unavailable, it may be a network issue. Try refreshing, switching between Wi-Fi and mobile data, or trying again later.'
     }

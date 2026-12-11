@@ -42,6 +42,10 @@ function toggleFaq(id: string): void {
 
 const language = ref<Language>('zh')
 const theme = ref<Theme>('light')
+const themeToggle = ref<HTMLButtonElement | null>(null)
+const themeHintVisible = ref(false)
+const themeHintStorageKey = 'nikki-website-theme-hint-dismissed'
+let themeHintTimer: number | undefined
 const mobileMenuOpen = ref(false)
 /**
  * 画廊自动播放意愿：由播放/暂停按钮切换。
@@ -170,6 +174,14 @@ function setTheme(value: Theme): void {
 
 function toggleTheme(): void {
   setTheme(theme.value === 'light' ? 'dark' : 'light')
+  dismissThemeHint()
+}
+
+function dismissThemeHint(restoreFocus = false): void {
+  window.clearTimeout(themeHintTimer)
+  themeHintVisible.value = false
+  if (restoreFocus) themeToggle.value?.focus()
+  try { localStorage.setItem(themeHintStorageKey, '1') } catch { /* The hint stays dismissed for this visit. */ }
 }
 
 function setLanguage(value: Language): void {
@@ -252,7 +264,9 @@ function requestSectionUpdate(): void {
 }
 
 function handleKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') mobileMenuOpen.value = false
+  if (event.key !== 'Escape') return
+  if (mobileMenuOpen.value) mobileMenuOpen.value = false
+  else if (themeHintVisible.value) dismissThemeHint(document.activeElement?.id === 'theme-hint-close')
 }
 
 const heroTilt = ref<HTMLDivElement | null>(null)
@@ -327,10 +341,15 @@ function moveHeroTilt(event: PointerEvent): void {
 onMounted(async () => {
   let savedTheme: string | null = null
   let savedLanguage: string | null = null
+  let themeHintDismissed = false
   try {
     savedTheme = localStorage.getItem('nikki-website-theme')
     savedLanguage = localStorage.getItem('nikki-website-language')
+    themeHintDismissed = localStorage.getItem(themeHintStorageKey) === '1'
   } catch { /* Defaults remain available when storage is disabled. */ }
+  if (!themeHintDismissed) {
+    themeHintTimer = window.setTimeout(() => { themeHintVisible.value = true }, 1000)
+  }
   if (savedTheme === 'light' || savedTheme === 'dark') theme.value = savedTheme
   if (savedLanguage === 'zh' || savedLanguage === 'en') language.value = savedLanguage
   document.documentElement.dataset.theme = theme.value
@@ -390,6 +409,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.clearTimeout(themeHintTimer)
   resetHeroTilt()
   tiltPreference?.removeEventListener('change', resetHeroTilt)
   window.removeEventListener('blur', resetHeroTilt)
@@ -430,10 +450,29 @@ onBeforeUnmount(() => {
           <button :class="{ selected: language === 'zh' }" :aria-pressed="language === 'zh'" @click="setLanguage('zh')">中</button>
           <button :class="{ selected: language === 'en' }" :aria-pressed="language === 'en'" @click="setLanguage('en')">EN</button>
         </div>
-        <button class="icon-button theme-toggle" :aria-label="theme === 'light' ? copy.themeDark : copy.themeLight" :title="theme === 'light' ? copy.themeDark : copy.themeLight" @click="toggleTheme">
-          <Moon v-if="theme === 'light'" :size="18" />
-          <Sun v-else :size="18" />
-        </button>
+        <div class="theme-control">
+          <button ref="themeToggle" class="icon-button theme-toggle" :aria-label="theme === 'light' ? copy.themeDark : copy.themeLight" :aria-describedby="themeHintVisible && !mobileMenuOpen ? 'theme-hint-copy' : undefined" :title="theme === 'light' ? copy.themeDark : copy.themeLight" @click="toggleTheme">
+            <Moon v-if="theme === 'light'" :size="18" />
+            <Sun v-else :size="18" />
+          </button>
+          <div v-if="themeHintVisible && !mobileMenuOpen" class="theme-hint">
+            <svg class="theme-hint-arrow" viewBox="0 0 43 48" fill="none" aria-hidden="true">
+              <path d="M3 45C19 37 31 22 34 3M26 10L34 3L39 13" />
+            </svg>
+            <div id="theme-hint-copy">
+              <p class="theme-hint-title">
+                <svg class="theme-hint-rays" viewBox="0 0 21 22" fill="none" aria-hidden="true">
+                  <path d="M10 19L2 17M13 14L6 8M19 11L16 3" />
+                </svg>
+                <span>{{ copy.themeHintTitle }}</span>
+              </p>
+              <p class="theme-hint-body">{{ copy.themeHintBody }}</p>
+            </div>
+            <button id="theme-hint-close" class="theme-hint-close" type="button" :aria-label="copy.themeHintClose" @click="dismissThemeHint(true)">
+              <X :size="16" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
         <a class="header-cta" :href="links.app" target="_blank" rel="noreferrer">{{ copy.useNow }} <ArrowUpRight :size="16" /></a>
         <button class="icon-button menu-toggle" :aria-label="mobileMenuOpen ? copy.menuClose : copy.menuOpen" :aria-expanded="mobileMenuOpen" aria-controls="mobile-navigation" @click="mobileMenuOpen = !mobileMenuOpen">
           <X v-if="mobileMenuOpen" :size="20" /><Menu v-else :size="20" />

@@ -143,6 +143,101 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .header-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--ink) 16%, transparent); }
 .menu-toggle, .mobile-nav { display: none; }
 
+.theme-control { position: relative; flex: 0 0 auto; }
+.theme-hint {
+  --hint-paper: #fce8e7;
+  --hint-ink: #362832;
+  --hint-accent: #bd626b;
+  --hint-mark: #f5b8bd;
+  position: absolute;
+  top: calc(100% + 28px);
+  right: calc(var(--header-control-height) / 2 - 42px);
+  z-index: 1;
+  isolation: isolate;
+  width: min(292px, calc(100vw - 82px));
+  padding: 16px 29px 14px 32px;
+  color: var(--hint-ink);
+  white-space: normal;
+  scale: .68;
+  transform-origin: calc(100% - 42px) -24px;
+}
+.theme-hint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 17px;
+  background: var(--hint-paper);
+  box-shadow: 0 9px 20px #51283626;
+  transform: rotate(-1.6deg);
+}
+:root[data-theme='dark'] .theme-hint {
+  --hint-paper: #513341;
+  --hint-ink: #fff2f6;
+  --hint-accent: #f49cab;
+  --hint-mark: #956071;
+}
+.theme-hint-arrow, .theme-hint-rays {
+  position: absolute;
+  pointer-events: none;
+  stroke: var(--hint-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.6px;
+}
+.theme-hint-arrow {
+  top: -27px;
+  right: 33px;
+  width: 43px;
+  height: 48px;
+}
+.theme-hint-rays {
+  top: -6px;
+  left: -22px;
+  width: 21px;
+  height: 22px;
+}
+#theme-hint-copy { transform: rotate(-2deg); }
+.theme-hint-title {
+  position: relative;
+  margin: 0;
+  font-family: 'KaiTi', 'STKaiti', 'Kaiti SC', 'DM Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.theme-hint-title span {
+  padding-inline: 1px 4px;
+  background: linear-gradient(var(--hint-mark), var(--hint-mark)) left 91% / 100% 4px no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.theme-hint-body { margin: 9px 0 0; font-size: 15px; line-height: 1.5; }
+.theme-hint-close {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+@media (max-width: 380px) {
+  .theme-hint { padding-inline: 27px 26px; }
+  .theme-hint-title { font-size: 19px; }
+  .theme-hint-body { font-size: 13px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-hint { animation: theme-hint-appear .24s ease-out both; }
+  @keyframes theme-hint-appear { from { opacity: 0; transform: translateY(3px); } }
+}
+
 /* Desktop: the copy overlaps the photo; both share the same horizontal gutter. */
 .hero-section {
   --hero-gutter: max(48px, calc((100vw - var(--content-width)) / 2));
