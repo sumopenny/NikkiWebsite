@@ -190,8 +190,8 @@ function setLanguage(value: Language): void {
   // 标签页标题中英文统一，不再随语言切换
   document.title = '暖立方官网 · 无限暖暖工具集｜相册管理、参数码与共鸣衣橱'
   document.querySelector('meta[name="description"]')?.setAttribute('content', value === 'zh'
-    ? '暖立方（Nikki³）是无限暖暖玩家工具集，提供无限暖暖相册管理、搭配码解析、家园方案管理、相机参数、共鸣记录、个人衣橱、妆容图鉴与满进动画。查看功能介绍、使用指南并进入在线工具。'
-    : 'NikkiCube (Nikki³) is an Infinity Nikki toolkit for photo albums, outfit codes, home plans, camera presets, resonance records, wardrobe tracking, makeup and evolution animations. Explore features, guides and the online app.')
+    ? '暖立方（Nikki³）是无限暖暖玩家工具集，支持管理游戏相册，解析搭配码，收藏家园方案与相机参数，查看共鸣记录、个人衣橱、妆容图鉴、满进动画和兑换码。'
+    : 'NikkiCube (Nikki³) is an Infinity Nikki toolkit for photo albums, outfit codes, home plans, camera presets, resonance records, wardrobe tracking, makeup, evolution animations and redeem codes.')
   try { localStorage.setItem('nikki-website-language', value) } catch { /* Language still applies for this session. */ }
   mobileMenuOpen.value = false
 }

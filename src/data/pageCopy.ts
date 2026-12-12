@@ -8,7 +8,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       heroBody: "暖立方（Nikki³）是为无限暖暖玩家打造的实用工具集。整理游戏照片，珍藏搭配、家园灵感与相机参数，记录共鸣，查看个人衣橱收集进度与妆容图鉴，让珍贵瞬间留在自己的设备里。",
       useNow: '打开网站',
       viewFeatures: '看看它能做什么',
-      heroNote: "免费使用 · 本地功能无需注册 · 无需下载",
+      heroNote: "免费使用 · 本地功能无需注册 · 浏览器直接使用",
       artHero: '首屏暖暖氛围美照',
       artRatioWide: '轮播 · 浅色 1-10 / 深色 11-20 · 16:9 横向原图 · 宽度 2400px+',
       meaningTitle: '为什么叫暖立方？',
@@ -44,7 +44,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       galleryControlsLabel: '画廊控制', galleryPrevious: '上一张美照', galleryNext: '下一张美照',
       galleryPause: '暂停自动播放', galleryPlay: '继续自动播放', galleryMotionOff: '系统减少动态效果已关闭自动播放',
       startTitle: '找到你的上手方式。',
-      startBody: "相册管理需要电脑端目录授权；搭配码、家园方案、相机参数与暖暖档案可在电脑和手机直接使用。手机和平板请竖屏使用，电脑建议横屏浏览。",
+      startBody: "相册管理请使用电脑。搭配码、家园方案、相机参数与暖暖档案在电脑和手机上都能使用。手机和平板请竖屏使用，电脑建议横屏浏览。",
       startSteps: [
   {
     "no": "01",
@@ -79,7 +79,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
   },
   {
     "q": "照片会上传到服务器吗？",
-    "a": "照片浏览与相机参数解析在本地浏览器中完成。临时选择的游戏原图不会上传，也不会自动加入相册；主动使用云同步时，仅上传所选的共鸣或衣橱存档。"
+    "a": "浏览照片、解析相机参数都在本机完成，无需上传原图。临时选择的照片不会自动加入相册。手动同步只上传所选的共鸣或衣橱存档。"
   },
   {
     "q": "为什么无法授权文件夹，或相册没有显示？",
@@ -87,11 +87,15 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
   },
   {
     "q": "手机上可以使用哪些功能？",
-    "a": "手机主页可查看角色资料，进入搭配码、家园方案、相机参数和暖暖档案，并查看数据迁移指引。解析照片或代码、查看兑换码、制作头像和抽卡吉时，也可从顶部“工具”菜单打开。相册目录管理、游戏搭配自动接收和专项清理需要支持目录授权的电脑浏览器。"
+    "a": "手机主页可查看角色资料，进入搭配码、家园方案、相机参数和暖暖档案，并查看数据迁移指引。解析照片或代码、查看兑换码、制作头像和抽卡吉时，也可从顶部“工具”菜单打开。相册管理、自动接收搭配码和专项清理仅限电脑端。"
   },
   {
     "q": "如何把电脑数据迁移到手机？",
     "a": "在电脑端“更多”中选择“导出全部数据”，将原样导出的 ZIP 传到手机，再在手机网站“更多”中选择“导入全部数据”。请勿自行解压重打包或选用单模块备份；选错类型时按提示切换入口。导入按各模块规则合并，请核对结果。"
+  },
+  {
+    "q": "看到「网站有更新」怎么办？",
+    "a": "先保存正在编辑的内容，再刷新页面即可使用新版本。无需清除网站数据。"
   },
   {
     "q": "提示数据库版本不匹配怎么办？",
@@ -132,7 +136,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       nav: ['Home', 'About', 'Features', 'Guide', 'Gallery', 'FAQ'],
       title: 'Keep every lovely\nmoment close.',
       heroBody: "NikkiCube (Nikki³) is a practical toolkit for Infinity Nikki players. Organize game photos, save outfits, home ideas and camera presets, track resonance, explore your wardrobe collection and browse the makeup catalog while keeping precious moments on your device.",
-      useNow: 'Open the app', viewFeatures: 'Explore the features', heroNote: "Free to use · Local features need no sign-up · No download",
+      useNow: 'Open the app', viewFeatures: 'Explore the features', heroNote: "Free to use · Local features need no sign-up · Use in your browser",
       artHero: 'Infinity Nikki hero artwork', artRatioWide: 'Carousel · light 1-10 / dark 11-20 · 16:9 landscape · 2400px+ wide',
       meaningTitle: 'Why NikkiCube?',
       meaningBody: 'A cube represents the third power. NikkiCube (Nikki³) brings album management, game codes and the Nikki Archive together, giving every lovely moment a place of its own.',
@@ -167,7 +171,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
       galleryControlsLabel: 'Gallery controls', galleryPrevious: 'Previous photo', galleryNext: 'Next photo',
       galleryPause: 'Pause autoplay', galleryPlay: 'Resume autoplay', galleryMotionOff: 'Autoplay is off because reduced motion is enabled',
       startTitle: 'Find the right way to get started.',
-      startBody: "Album management requires desktop folder access; outfit codes, home schemes, camera presets and Nikki Archive work directly on desktop and mobile. Use portrait on phones and tablets, and landscape on computers.",
+      startBody: "Use a computer for album management. Outfit codes, home schemes, camera presets and Nikki Archive work on desktop and mobile. Use portrait on phones and tablets and landscape on computers.",
       startSteps: [
   {
     "no": "01",
@@ -202,7 +206,7 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
   },
   {
     "q": "Are my photos uploaded?",
-    "a": "Photo browsing and camera parameter parsing run locally. Originals selected for temporary parsing are not uploaded or added to an album. Manual cloud sync uploads only the selected resonance or wardrobe saves."
+    "a": "Photo browsing and camera analysis run on your device. Originals stay local, and temporary selections are not added to your album. Manual sync uploads only the selected resonance or wardrobe saves."
   },
   {
     "q": "Why is folder access denied or my album missing?",
@@ -210,11 +214,15 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
   },
   {
     "q": "Which features work on a phone?",
-    "a": "The mobile home page shows your character profile, shortcuts to outfits, home schemes, camera presets and Nikki Archive, plus data transfer guidance. Photo/code parsers, redeem codes, avatar creation and lucky times are also available in the top Tools menu. Folder-based albums, automatic game outfit imports and targeted cleanup require a desktop browser with folder access."
+    "a": "The mobile home page shows your character profile, shortcuts to outfits, home schemes, camera presets and Nikki Archive, plus data transfer guidance. Photo/code parsers, redeem codes, avatar creation and lucky times are also available in the top Tools menu. Album management, automatic outfit code imports and targeted cleanup are desktop only."
   },
   {
     "q": "How do I move desktop data to my phone?",
     "a": "Choose Export all data under More on desktop, transfer the unchanged ZIP to your phone, and select Import all data under More. Do not repack it or substitute a module backup; follow the guidance if the type is wrong. Data is merged according to module rules; review the result."
+  },
+  {
+    "q": "What should I do when an update is available?",
+    "a": "Save your edits, then refresh the page to load the new version. You do not need to clear site data."
   },
   {
     "q": "What if the database version does not match?",

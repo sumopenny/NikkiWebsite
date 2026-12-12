@@ -39,8 +39,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Start with a view you love"
         },
         "body": {
-          "zh": "电脑端提供桌面首页，搭配喜欢的壁纸，从导航进入日常使用的各个模块。",
-          "en": "The desktop home brings your favorite wallpaper and everyday modules together."
+          "zh": "换上喜欢的壁纸，从底栏快速打开常用功能。想只看风景时，在左侧关闭「显示底栏」。",
+          "en": "Choose a wallpaper and use the bottom bar for shortcuts. Turn off Show bottom bar in the sidebar for an unobstructed view."
         },
         "points": {
           "zh": [
@@ -60,8 +60,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
         },
         "image": "/images/screenshots/desktop-home.webp",
         "alt": {
-          "zh": "壁纸与入口界面截图",
-          "en": "Wallpaper and shortcuts interface screenshot"
+          "zh": "电脑主页的壁纸、水波设置与底栏快捷入口",
+          "en": "Desktop wallpaper, ripple settings and bottom bar shortcuts"
         }
       },
       {
@@ -200,6 +200,42 @@ export const showcaseCategories: ShowcaseCategory[] = [
         }
       },
       {
+        "id": "meowstar-album",
+        "label": {
+          "zh": "喵星图相册",
+          "en": "MeowStar album"
+        },
+        "title": {
+          "zh": "用喵星图连接电脑相册",
+          "en": "Connect your album with MeowStar"
+        },
+        "body": {
+          "zh": "浏览器无法直接打开文件夹时，在「我的相册」选择「喵星图相册」，按指引安装喵星图和暖立方相册插件。",
+          "en": "If your browser cannot open a folder, choose MeowStar album in My Albums. Follow the guide to install MeowStar and the NikkiCube album plugin."
+        },
+        "points": {
+          "zh": [
+            "在插件中启动连接服务，回到网页点击「查找并连接」",
+            "切换游戏账号或打开独立相册，照片变化时自动刷新",
+            "收藏、添加备注、定位原图，或从「最近删除」恢复照片"
+          ],
+          "en": [
+            "Start the plugin service, then select Find and connect on the website",
+            "Switch accounts or open a separate album. Photos refresh automatically",
+            "Add favorites and notes, locate originals or restore photos from Recently Deleted"
+          ]
+        },
+        "note": {
+          "zh": "使用时请保持服务运行。暂不支持自动接收搭配码、导入照片或将旋转结果保存到原图。",
+          "en": "Keep the service running. Automatic outfit code imports, photo imports and saving rotations to originals are unavailable."
+        },
+        "image": "/images/screenshots/meowstar-album.webp",
+        "alt": {
+          "zh": "喵星图相册连接窗口，左侧为安装步骤，右侧为查找并连接按钮",
+          "en": "MeowStar setup steps and the Find and connect button"
+        }
+      },
+      {
         "id": "album-timeline",
         "label": {
           "zh": "时间轴",
@@ -230,8 +266,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           ]
         },
         "note": {
-          "zh": "电脑端授权 X6Game，自动查找大喵高画质相册；单独存放的照片可通过“打开独立相册”浏览。兼容打开为只读，支持查看已有收藏和备注，不能修改。",
-          "en": "On desktop, authorize X6Game to find the high-quality game album, or open a separate photo folder. Compatibility mode is read-only: existing favorites and notes are visible but cannot be changed."
+          "zh": "在游戏相册中切换账号，即可查看对应账号的照片。",
+          "en": "Switch accounts in the game album to see photos for that account."
         },
         "image": "/images/screenshots/album-timeline.webp",
         "alt": {
@@ -1641,8 +1677,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           ]
         },
         "note": {
-          "zh": "会修改电脑中的真实文件；专项清理删除后无法恢复。",
-          "en": "This changes real files on your computer. Targeted cleanup cannot be undone."
+          "zh": "请先核对清理范围。文件将直接删除，不进入回收站，无法恢复。",
+          "en": "Check the selection first. Cleanup permanently deletes files without sending them to the recycle bin."
         },
         "image": "/images/screenshots/special-cleanup.webp",
         "alt": {
