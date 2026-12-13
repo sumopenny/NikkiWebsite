@@ -238,10 +238,12 @@ function handleGalleryKeydown(event: KeyboardEvent): void {
 
 function handleMotionPreferenceChange(event: MediaQueryListEvent): void {
   prefersReducedMotion.value = event.matches
+  if (event.matches) stopCubePreview()
 }
 
 function handleVisibilityChange(): void {
   pageVisible.value = document.visibilityState === 'visible'
+  if (!pageVisible.value && cubeTimer !== undefined) stopCubePreview()
 }
 
 function updateActiveSection(): void {
@@ -285,6 +287,30 @@ function resetHeroTilt(): void {
 
 const brandCube = ref<HTMLDivElement | null>(null)
 const brandCubeExpanded = ref(false)
+let cubeObserver: IntersectionObserver | undefined
+let cubeTimer: number | undefined
+
+function stopCubePreview(): void {
+  cubeObserver?.disconnect()
+  cubeObserver = undefined
+  window.clearTimeout(cubeTimer)
+  cubeTimer = undefined
+  brandCube.value?.classList.remove('is-previewing')
+}
+
+function observeCubePreview(cube: HTMLElement): void {
+  cubeObserver = new IntersectionObserver(([entry]) => {
+    window.clearTimeout(cubeTimer)
+    if (!cubeObserver || entry.intersectionRatio < 0.6 || !pageVisible.value) return
+    cubeTimer = window.setTimeout(() => {
+      cubeObserver?.disconnect()
+      cube.classList.add('is-previewing')
+      // Two stagger intervals, then hold after the last face opens.
+      cubeTimer = window.setTimeout(stopCubePreview, 2 * 180 + 650 + 1200)
+    }, 500)
+  }, { threshold: 0.6 })
+  cubeObserver.observe(cube)
+}
 
 function resetBrandCube(): void {
   brandCubeExpanded.value = false
@@ -299,6 +325,7 @@ function activateBrandCube(event: MouseEvent | KeyboardEvent): void {
   if (prefersReducedMotion.value || (event.detail > 0 && (event as PointerEvent).pointerType === 'mouse')) return
   const target = brandCube.value
   if (!target) return
+  stopCubePreview()
   brandCubeExpanded.value = !brandCubeExpanded.value
   target.style.removeProperty('--cube-rx')
   target.style.removeProperty('--cube-ry')
@@ -316,6 +343,7 @@ function moveBrandCube(event: PointerEvent): void {
   const y = clamp((event.clientY - bounds.top) / bounds.height)
   target.style.setProperty('--cube-rx', `${(0.5 - y) * 20}deg`)
   target.style.setProperty('--cube-ry', `${(x - 0.5) * 20}deg`)
+  if (cubeObserver) stopCubePreview()
   target.classList.add('is-tracking')
 }
 
@@ -384,6 +412,7 @@ onMounted(async () => {
     galleryVisibilityObserver.observe(artGalleryEl)
   }
   if ('IntersectionObserver' in window) {
+    if (brandCube.value && !prefersReducedMotion.value) observeCubePreview(brandCube.value)
     if (heroRegion.value) {
       heroObserver = new IntersectionObserver(([entry]) => {
         heroInView.value = entry?.isIntersecting ?? false
@@ -399,13 +428,21 @@ onMounted(async () => {
  * 监听 .art-gallery 的尺寸变化，同步堆叠位移的基准宽度。
  * 窗口缩放、断点切换都会触发，保证位移占比始终一致。
  */
-let artGalleryObserver: ResizeObserver | undefined
+let layoutObserver: ResizeObserver | undefined
 
 onMounted(() => {
   // 构建时没有浏览器尺寸 API，挂载后才建立观察器。
-  artGalleryObserver = new ResizeObserver(() => { syncArtGalleryWidth() })
-  if (artGalleryEl) artGalleryObserver.observe(artGalleryEl)
-  else nextTick(() => { if (artGalleryEl) artGalleryObserver?.observe(artGalleryEl) })
+  const header = document.querySelector('.site-header')
+  layoutObserver = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === header) {
+        document.documentElement.style.setProperty('--nav-height', `${header.getBoundingClientRect().height}px`)
+      } else syncArtGalleryWidth()
+    }
+  })
+  if (header) layoutObserver.observe(header, { box: 'border-box' })
+  if (artGalleryEl) layoutObserver.observe(artGalleryEl)
+  else nextTick(() => { if (artGalleryEl) layoutObserver?.observe(artGalleryEl) })
 })
 
 onBeforeUnmount(() => {
@@ -414,6 +451,7 @@ onBeforeUnmount(() => {
   tiltPreference?.removeEventListener('change', resetHeroTilt)
   window.removeEventListener('blur', resetHeroTilt)
   window.removeEventListener('blur', resetBrandCube)
+  stopCubePreview()
   resetBrandCube()
   window.removeEventListener('keydown', handleKeydown)
   motionPreferenceQuery?.removeEventListener('change', handleMotionPreferenceChange)
@@ -425,7 +463,8 @@ onBeforeUnmount(() => {
   galleryLoadObserver?.disconnect()
   galleryVisibilityObserver?.disconnect()
   heroObserver?.disconnect()
-  artGalleryObserver?.disconnect()
+  layoutObserver?.disconnect()
+  document.documentElement.style.removeProperty('--nav-height')
 })
 </script>
 
