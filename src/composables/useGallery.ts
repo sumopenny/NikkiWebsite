@@ -20,8 +20,12 @@ export function useGallery(canPlay: Ref<boolean>) {
     for (let offset = 0; offset < 5; offset++) {
       const slot = (index.value + offset) % slideCount + 1
       const src = photoSlots[slot - 1]!
-      if (!hasImage(src) || available.value[slot]) continue
-      void queue.request(src).then(ok => { if (ok && !stopped) available.value[slot] = true })
+      if (available.value[slot]) continue
+      if (!hasImage(src)) {
+        available.value[slot] = false
+        continue
+      }
+      void queue.request(src).then(ok => { if (!stopped) available.value[slot] = ok })
     }
   }
   function setSlide(next: number) { index.value = (next % slideCount + slideCount) % slideCount }

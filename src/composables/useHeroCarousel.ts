@@ -40,6 +40,10 @@ export function useHeroCarousel(theme: Ref<Theme>, canPlay: Ref<boolean>) {
       })
     }
   }
+  function fail(event: Event) {
+    const src = (event.target as HTMLImageElement).getAttribute('src')
+    if (src && src === current.value) results.set(src, false)
+  }
   function advance() {
     if (!due || !canPlay.value || slides.value.length < 2 || displayed.value !== current.value) return
     due = false
@@ -63,5 +67,5 @@ export function useHeroCarousel(theme: Ref<Theme>, canPlay: Ref<boolean>) {
   // 挂载时读取父组件恢复后的主题；后续切换复用同一入口，正在加载也不会重复启动。
   onMounted(() => { watch(theme, load); void nextTick(() => load(theme.value)) })
   onBeforeUnmount(() => { stopped = true; clearTimeout(timer); queue.stop() })
-  return { current, ready, hasPhoto, indexCurrent, indexTotal, imageLoaded }
+  return { current, ready, hasPhoto, indexCurrent, indexTotal, imageLoaded, fail }
 }

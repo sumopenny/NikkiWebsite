@@ -128,6 +128,19 @@ describe('hero carousel with Vue lifecycle and watchers', () => {
     expect(h.hero.current.value).toBe('/images/hero/2.webp')
     expect(h.hero.indexTotal.value).toBe('01')
   })
+  it('ignores stale photo errors and skips a failed current image', async () => {
+    const h = heroHarness()
+    h.play.value = false
+    await nextTick()
+    for (let i = 0; i < 3; i++) { FakeImage.instances[i]!.onload!(); await flushPromises() }
+    h.hero.fail(loadedEvent('/images/hero/3.webp'))
+    await nextTick()
+    expect(h.hero.indexTotal.value).toBe('03')
+    h.hero.fail(loadedEvent('/images/hero/1.webp'))
+    await nextTick()
+    expect(h.hero.indexTotal.value).toBe('02')
+    expect(h.hero.current.value).toBe('/images/hero/2.webp')
+  })
   it('uses the displayed-image deadline, advances on late readiness, and pauses cleanly', async () => {
     const h = heroHarness()
     await nextTick()

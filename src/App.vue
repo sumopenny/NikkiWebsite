@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
+  Monitor,
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
@@ -20,11 +21,13 @@ import {
   Clock,
   Eraser,
   Ticket,
+  Sparkle,
   Sparkles,
   Sun,
   X
 } from 'lucide-vue-next'
 import { MotionConfig, motion, useScroll, useTransform } from 'motion-v'
+import ImageLoading from './components/ImageLoading.vue'
 import FeatureShowcase from './components/FeatureShowcase.vue'
 import FaqItem from './components/FaqItem.vue'
 import LikeCounter from './components/LikeCounter.vue'
@@ -35,10 +38,15 @@ import type { Language } from './data/showcase'
 import { useHeroCarousel, type Theme } from './composables/useHeroCarousel'
 import { useGallery } from './composables/useGallery'
 
-const expandedFaq = ref<string | null>(null)
-function toggleFaq(id: string): void {
-  expandedFaq.value = expandedFaq.value === id ? null : id
+const expandedFaq = ref(new Set<string>())
+function toggleFaq(id: string) {
+  if (!expandedFaq.value.delete(id)) expandedFaq.value.add(id)
 }
+
+const showcase = ref<InstanceType<typeof FeatureShowcase> | null>(null)
+const tutorialThumbnail = ref<HTMLImageElement | null>(null)
+const tutorialPath = '/images/auto-update-outfit-code.webp'
+const tutorialImage = ref(hasImage(tutorialPath) ? imageSource(tutorialPath) : '')
 
 const language = ref<Language>('zh')
 const theme = ref<Theme>('light')
@@ -58,7 +66,7 @@ const galleryInView = ref(false)
 let galleryVisibilityObserver: IntersectionObserver | undefined
 let galleryLoadObserver: IntersectionObserver | undefined
 const prefersReducedMotion = ref(false)
-const navigationSections = ['top', 'meaning', 'screenshots', 'outfit-code-guide', 'gallery', 'faq'] as const
+const navigationSections = ['top', 'screenshots', 'meaning', 'start', 'gallery', 'faq'] as const
 const activeSection = ref<string>('top')
 const heroInView = ref(true)
 const heroSection = ref<HTMLElement | null>(null)
@@ -74,7 +82,7 @@ const heroArtMotionStyle = computed(() => ({ y: prefersReducedMotion.value ? 0 :
 const heroCanPlay = computed(() => pageReady.value && !prefersReducedMotion.value && heroInView.value && pageVisible.value)
 const {
   current: heroCurrentSlide, ready: heroReady, hasPhoto: heroHasPhoto,
-  indexCurrent: heroIndexCurrent, indexTotal: heroIndexTotal, imageLoaded: handleHeroImageLoaded
+  indexCurrent: heroIndexCurrent, indexTotal: heroIndexTotal, fail: failHero, imageLoaded: handleHeroImageLoaded
 } = useHeroCarousel(theme, heroCanPlay)
 const galleryCanPlay = computed(() => pageReady.value && galleryInView.value
   && galleryAutoplayRequested.value && !prefersReducedMotion.value && pageVisible.value)
@@ -89,7 +97,7 @@ const sectionReveal = {
   initial: { opacity: 1, y: 20 },
   whileInView: { opacity: 1, y: 0 },
   inViewOptions: { once: true, amount: 0.14 },
-  transition: { duration: 0.68, ease: [0.22, 1, 0.36, 1] }
+  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
 } as const
 const heroVariants = {
   hidden: { opacity: 1, y: 20 },
@@ -122,6 +130,16 @@ const links = {
 }
 
 const copy = computed(() => getPageCopy(language.value, gallerySlideCount))
+function previewTutorial(event: MouseEvent) {
+  if (!showcase.value || !tutorialImage.value) return
+  event.preventDefault()
+  void showcase.value.openImage(event, {
+    src: tutorialPath,
+    thumbnail: tutorialThumbnail.value?.currentSrc,
+    alt: copy.value.tutorialImageAlt,
+    caption: copy.value.tutorialImageCaption
+  })
+}
 
 
 function getMotionElement<T extends HTMLElement>(instance: unknown): T | null {
@@ -271,20 +289,6 @@ function handleKeydown(event: KeyboardEvent): void {
   else if (themeHintVisible.value) dismissThemeHint(document.activeElement?.id === 'theme-hint-close')
 }
 
-const heroTilt = ref<HTMLDivElement | null>(null)
-let tiltFrame: number | undefined
-let tiltPreference: MediaQueryList | undefined
-let tiltX = 0
-let tiltY = 0
-
-function resetHeroTilt(): void {
-  if (tiltFrame !== undefined) cancelAnimationFrame(tiltFrame)
-  tiltFrame = undefined
-  heroTilt.value?.classList.remove('is-tracking')
-  heroTilt.value?.style.removeProperty('--hero-tilt-x')
-  heroTilt.value?.style.removeProperty('--hero-tilt-y')
-}
-
 const brandCube = ref<HTMLDivElement | null>(null)
 const brandCubeExpanded = ref(false)
 let cubeObserver: IntersectionObserver | undefined
@@ -347,34 +351,16 @@ function moveBrandCube(event: PointerEvent): void {
   target.classList.add('is-tracking')
 }
 
-function moveHeroTilt(event: PointerEvent): void {
-  if (event.pointerType !== 'mouse' || !tiltPreference?.matches) return
-  // Measure the stationary wrapper, not the rotating card.
-  const target = heroTilt.value
-  if (!target) return
-  const bounds = target.getBoundingClientRect()
-  if (!bounds.width || !bounds.height) return
-  const clamp = (value: number) => Math.max(-1, Math.min(1, value))
-  tiltX = -5 * clamp(((event.clientY - bounds.top) / bounds.height - 0.5) * 2)
-  tiltY = 5 * clamp(((event.clientX - bounds.left) / bounds.width - 0.5) * 2)
-  if (tiltFrame !== undefined) return
-  tiltFrame = requestAnimationFrame(() => {
-    tiltFrame = undefined
-    target.classList.add('is-tracking')
-    target.style.setProperty('--hero-tilt-x', `${tiltX.toFixed(3)}deg`)
-    target.style.setProperty('--hero-tilt-y', `${tiltY.toFixed(3)}deg`)
-  })
-}
-
 onMounted(async () => {
+  let themeHintDismissed = false
   let savedTheme: string | null = null
   let savedLanguage: string | null = null
-  let themeHintDismissed = false
   try {
     savedTheme = localStorage.getItem('nikki-website-theme')
     savedLanguage = localStorage.getItem('nikki-website-language')
     themeHintDismissed = localStorage.getItem(themeHintStorageKey) === '1'
   } catch { /* Defaults remain available when storage is disabled. */ }
+
   if (!themeHintDismissed) {
     themeHintTimer = window.setTimeout(() => { themeHintVisible.value = true }, 1000)
   }
@@ -385,9 +371,6 @@ onMounted(async () => {
   motionPreferenceQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   prefersReducedMotion.value = motionPreferenceQuery.matches
   motionPreferenceQuery.addEventListener('change', handleMotionPreferenceChange)
-  tiltPreference = window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
-  tiltPreference.addEventListener('change', resetHeroTilt)
-  window.addEventListener('blur', resetHeroTilt)
   window.addEventListener('blur', resetBrandCube)
   pageVisible.value = document.visibilityState === 'visible'
   document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -447,9 +430,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.clearTimeout(themeHintTimer)
-  resetHeroTilt()
-  tiltPreference?.removeEventListener('change', resetHeroTilt)
-  window.removeEventListener('blur', resetHeroTilt)
   window.removeEventListener('blur', resetBrandCube)
   stopCubePreview()
   resetBrandCube()
@@ -486,9 +466,13 @@ onBeforeUnmount(() => {
       </nav>
       <div class="header-tools">
         <div class="language-switch" role="group" :aria-label="copy.languageLabel">
-          <button :class="{ selected: language === 'zh' }" :aria-pressed="language === 'zh'" @click="setLanguage('zh')">中</button>
-          <button :class="{ selected: language === 'en' }" :aria-pressed="language === 'en'" @click="setLanguage('en')">EN</button>
+          <button :aria-pressed="language === 'zh'" @click="setLanguage('zh')">中</button>
+          <span aria-hidden="true">/</span>
+          <button :aria-pressed="language === 'en'" @click="setLanguage('en')">EN</button>
         </div>
+        <button class="mobile-language" type="button" :aria-label="language === 'zh' ? '切换到英文' : 'Switch to Chinese'" @click="setLanguage(language === 'zh' ? 'en' : 'zh')">
+          {{ language === 'zh' ? 'EN' : '中' }}
+        </button>
         <div class="theme-control">
           <button ref="themeToggle" class="icon-button theme-toggle" :aria-label="theme === 'light' ? copy.themeDark : copy.themeLight" :aria-describedby="themeHintVisible && !mobileMenuOpen ? 'theme-hint-copy' : undefined" :title="theme === 'light' ? copy.themeDark : copy.themeLight" @click="toggleTheme">
             <Moon v-if="theme === 'light'" :size="18" />
@@ -525,36 +509,48 @@ onBeforeUnmount(() => {
     </header>
 
     <main id="main">
-      <section id="top" ref="heroSection" class="hero-section">
-        <div :ref="setHeroRegion" class="hero-art" :aria-label="copy.artHero">
-          <motion.div class="hero-art-frame" :style="heroArtMotionStyle">
-            <Transition name="hero-crossfade">
-              <img v-if="heroCurrentSlide" :key="heroCurrentSlide" class="hero-photo" :src="heroCurrentSlide" :srcset="imageSrcset(heroCurrentSlide)" sizes="(max-width: 900px) 100vw, 75vw" decoding="async" :alt="`${copy.artHero} ${heroIndexCurrent}`" @load="handleHeroImageLoaded" />
-            </Transition>
-            <div v-if="!heroHasPhoto" class="art-placeholder hero-placeholder">
-              <Sparkles :size="26" stroke-width="1.4" />
-              <span class="art-placeholder-title">{{ copy.artHero }}</span>
-              <span class="art-placeholder-ratio">{{ copy.artRatioWide }}</span>
-              <span class="art-placeholder-code">ASSET SLOT · HERO 16:9</span>
-            </div>
+      <div class="intro-band">
+        <section id="top" ref="heroSection" class="hero-section">
+          <div :ref="setHeroRegion" class="hero-art" :aria-label="copy.artHero">
+            <motion.div class="hero-art-frame" :style="heroArtMotionStyle">
+              <Transition name="hero-crossfade">
+                <img v-if="heroCurrentSlide" :key="heroCurrentSlide" class="hero-photo" :src="heroCurrentSlide" :srcset="imageSrcset(heroCurrentSlide)" sizes="(max-width: 900px) 100vw, 75vw" decoding="async" :alt="`${copy.artHero} ${heroIndexCurrent}`" @load="handleHeroImageLoaded" @error="failHero" />
+              </Transition>
+              <ImageLoading v-if="!heroReady" class="hero-loading" :language="language" />
+              <div v-else-if="!heroHasPhoto" class="art-placeholder hero-placeholder">
+                <img :src="imageSource('/images/brand-mark.png')" width="54" height="54" alt="" />
+                <strong>{{ copy.imageUnavailable }}</strong>
+              </div>
+            </motion.div>
+          </div>
+          <div class="hero-copy-wrap">
+            <motion.div :initial="'hidden'" :animate="'visible'" :variants="heroVariants">
+              <div class="hero-copy">
+                <motion.h1 :variants="heroItemVariants">{{ copy.title }}</motion.h1>
+                <motion.p class="hero-description" :variants="heroItemVariants">{{ copy.heroBody }}</motion.p>
+                <motion.div class="hero-actions" :variants="heroItemVariants">
+                  <a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a>
+                  <a class="button-secondary" href="#screenshots">{{ copy.viewFeatures }} <ArrowDown :size="16" /></a>
+                </motion.div>
+                <motion.p class="hero-note" :variants="heroItemVariants"><Sparkles :size="14" /> {{ copy.heroNote }}</motion.p>
+              </div>
+            </motion.div>
+          </div>
+          <!-- aria-hidden：数字每几秒就变一次，读屏软件会不停打断，所以整块保持装饰性 -->
+          <div v-if="heroHasPhoto" class="hero-index" aria-hidden="true"><span>{{ heroIndexCurrent }}</span><i></i><span>{{ heroIndexTotal }}</span></div>
+        </section>
+
+        <section id="screenshots" class="section showcase-section">
+          <span class="showcase-divider" aria-hidden="true"><Sparkle :size="18" :stroke-width="1.5" /></span>
+          <motion.div class="section-heading" v-bind="sectionReveal">
+            <div><h2>{{ copy.previewTitle }}</h2></div>
+            <p>{{ copy.previewBody }}</p>
           </motion.div>
-        </div>
-        <div ref="heroTilt" class="hero-copy-wrap" @pointermove="moveHeroTilt" @pointerleave="resetHeroTilt" @pointercancel="resetHeroTilt">
-          <motion.div :initial="'hidden'" :animate="'visible'" :variants="heroVariants">
-            <div class="hero-copy">
-              <motion.h1 :variants="heroItemVariants">{{ copy.title }}</motion.h1>
-              <motion.p class="hero-description" :variants="heroItemVariants">{{ copy.heroBody }}</motion.p>
-              <motion.div class="hero-actions" :variants="heroItemVariants">
-                <a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a>
-                <a class="button-secondary" href="#screenshots">{{ copy.viewFeatures }} <ArrowDown :size="16" /></a>
-              </motion.div>
-              <motion.p class="hero-note" :variants="heroItemVariants"><Sparkles :size="14" /> {{ copy.heroNote }}</motion.p>
-            </div>
+          <motion.div v-bind="sectionReveal">
+            <FeatureShowcase ref="showcase" :language="language" :reduced-motion="prefersReducedMotion" :preload-ready="heroReady" />
           </motion.div>
-        </div>
-        <!-- aria-hidden：数字每几秒就变一次，读屏软件会不停打断，所以整块保持装饰性 -->
-        <div v-if="heroHasPhoto" class="hero-index" aria-hidden="true"><span>{{ heroIndexCurrent }}</span><i></i><span>{{ heroIndexTotal }}</span></div>
-      </section>
+        </section>
+      </div>
 
       <section id="meaning" class="section brand-story" aria-labelledby="meaning-title">
         <motion.div class="brand-story-copy" v-bind="sectionReveal">
@@ -562,7 +558,7 @@ onBeforeUnmount(() => {
           <p>{{ copy.meaningBody }}</p>
           <ol class="brand-story-dimensions">
             <li v-for="(face, index) in copy.meaningFaces" :key="index">
-              <div class="brand-dimension-heading"><span aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ face }}</strong></div>
+              <span class="brand-dimension-heading"><span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ face }}</strong></span>
               <small>{{ copy.meaningDetails[index] }}</small>
             </li>
           </ol>
@@ -609,52 +605,45 @@ onBeforeUnmount(() => {
           <h2 id="benefits-title">{{ copy.benefitsTitle }}</h2>
         </motion.div>
         <motion.div v-for="(benefit, index) in copy.benefits" :key="index" class="trust-item" :variants="featureCardVariants">
-          <span class="trust-icon"><component :is="trustIcons[index]" :size="20" aria-hidden="true" /></span>
+          <span class="trust-icon"><component :is="trustIcons[index]" :size="28" aria-hidden="true" /></span>
           <span><strong>{{ benefit.title }}</strong><small>{{ benefit.body }}</small></span>
         </motion.div>
       </motion.section>
 
-      <section id="screenshots" class="section showcase-section">
-        <motion.div class="section-heading" v-bind="sectionReveal">
-          <div><h2>{{ copy.previewTitle }}</h2></div>
-          <p>{{ copy.previewBody }}</p>
-        </motion.div>
-        <motion.div v-bind="sectionReveal">
-          <FeatureShowcase :language="language" :reduced-motion="prefersReducedMotion" :app-url="links.app" :preload-ready="heroReady" />
-        </motion.div>
-      </section>
 
       <div class="usage-guide" role="region" :aria-label="copy.nav[3]">
-      <section id="outfit-code-guide" class="tutorial-band">
-        <div class="section tutorial-inner">
-          <motion.div class="tutorial-copy" v-bind="sectionReveal">
-            <h2>{{ copy.tutorialTitle }}</h2>
-            <p class="tutorial-intro">{{ copy.tutorialBody }}</p>
-            <ol class="tutorial-steps">
-              <li v-for="step in copy.tutorialSteps" :key="step.no">
-                <span class="tutorial-step-number">{{ step.no }}</span>
-                <div><h3>{{ step.title }}</h3><p>{{ step.body }}</p></div>
-              </li>
-            </ol>
-            <p class="tutorial-note"><CircleHelp :size="18" />{{ copy.tutorialNote }}</p>
-            <a class="button-primary tutorial-cta" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.tutorialAppLink }}</a>
+        <section id="start" class="section start-section" aria-labelledby="usage-guide-title">
+          <motion.div class="start-header" v-bind="sectionReveal">
+            <h2 id="usage-guide-title">{{ copy.startTitle }}</h2>
+            <div class="device-line"><MonitorSmartphone :size="20" /><strong>{{ copy.bothDevices }}</strong>{{ copy.sharedTools }}</div>
+            <div class="device-line"><Monitor :size="20" /><strong>{{ copy.desktopOnly }}</strong>{{ copy.desktopTools }}</div>
+            <small>{{ copy.startBody }}</small>
           </motion.div>
-          <motion.figure class="tutorial-figure" v-bind="sectionReveal">
-            <a v-if="hasImage('/images/auto-update-outfit-code.webp')" class="tutorial-figure-link" :href="imageSource('/images/auto-update-outfit-code.webp')" target="_blank" rel="noreferrer" :aria-label="copy.tutorialImageOpen">
-              <img class="tutorial-image" :src="imageSource('/images/auto-update-outfit-code.webp')" :srcset="imageSrcset('/images/auto-update-outfit-code.webp')" sizes="(max-width: 900px) 90vw, 440px" loading="lazy" decoding="async" :alt="copy.tutorialImageAlt" />
-            </a>
-            <figcaption>{{ copy.tutorialImageCaption }}</figcaption>
-          </motion.figure>
-        </div>
-      </section>
-
-      <section id="start" class="section start-section" aria-labelledby="usage-guide-title">
-        <motion.div class="start-header" v-bind="sectionReveal"><h2 id="usage-guide-title">{{ copy.startTitle }}</h2><p>{{ copy.startBody }}</p><a class="button-primary" :href="links.app" target="_blank" rel="noreferrer"><ArrowUpRight :size="18" />{{ copy.useNow }}</a><small>{{ copy.appUnavailableNote }}</small></motion.div>
-        <motion.ul class="steps-list guide-routes" :initial="'hidden'" :while-in-view="'visible'" :variants="featureGridVariants" :in-view-options="{ once: true, amount: 0.25 }">
-          <motion.li v-for="step in copy.startSteps" :key="step.no" :variants="featureCardVariants"><span>{{ step.no }}</span><div><h3>{{ step.title }}</h3><p>{{ step.body }}</p></div><ArrowRight :size="18" /></motion.li>
-        </motion.ul>
-      </section>
-
+          <motion.ul class="steps-list" v-bind="sectionReveal">
+            <li v-for="step in copy.startSteps" :key="step.no">
+              <span>{{ step.no }}</span><div><h3>{{ step.title }}</h3><p>{{ step.body }}</p></div>
+            </li>
+          </motion.ul>
+          <motion.div id="outfit-code-guide" class="tutorial-band" v-bind="sectionReveal">
+            <span class="tutorial-label">{{ copy.tutorialLabel }}</span>
+            <h3>{{ copy.tutorialTitle }}</h3>
+            <div class="tutorial-inner">
+              <a v-if="tutorialImage" :href="tutorialImage" aria-haspopup="dialog" @click="previewTutorial" :aria-label="copy.tutorialImageOpen">
+                <img ref="tutorialThumbnail" class="tutorial-image" :src="tutorialImage" :srcset="imageSrcset(tutorialPath)" sizes="(max-width: 900px) 190px, min(20vw, 252px)" loading="lazy" decoding="async" :alt="copy.tutorialImageAlt" @error="tutorialImage = ''" />
+              </a>
+              <span v-else>{{ copy.imageUnavailable }}</span>
+              <div>
+                <ol class="tutorial-steps">
+                  <li v-for="step in copy.tutorialSteps" :key="step.no"><span>{{ step.no }}</span>{{ step.title }}</li>
+                </ol>
+                <p>{{ copy.tutorialBody }}</p>
+                <a v-if="tutorialImage" class="tutorial-figure-link" :href="tutorialImage" aria-haspopup="dialog" @click="previewTutorial">
+                  {{ copy.tutorialImageOpen }} <ArrowUpRight :size="16" />
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        </section>
       </div>
 
       <section id="gallery" class="gallery-band">
@@ -663,12 +652,10 @@ onBeforeUnmount(() => {
           <motion.div class="gallery-carousel" role="region" tabindex="0" :aria-label="copy.galleryLabel" v-bind="sectionReveal" @keydown="handleGalleryKeydown">
             <div :ref="setArtGalleryEl" class="art-gallery" aria-live="off">
               <motion.div v-for="slot in gallerySlideCount" :key="slot" class="art-placeholder gallery-card" :class="{ 'has-photo': galleryAvailable[slot] }" :style="{ zIndex: galleryCardLayer(slot) }" :animate="galleryCardMotion(slot)" :transition="{ type: 'spring', stiffness: 140, damping: 24, mass: 0.8 }" role="group" aria-roledescription="slide" :aria-label="copy.gallerySlide(slot)" :aria-hidden="slot - 1 !== activeGalleryIndex ? 'true' : 'false'">
-                <img v-if="galleryAvailable[slot]" class="gallery-photo" :src="galleryPhotoSlots[slot - 1]" :srcset="imageSrcset(galleryPhotoSlots[slot - 1]!)" sizes="(max-width: 900px) 90vw, 50vw" decoding="async" :alt="`${copy.artPortrait} ${slot}`" />
+                <img v-if="galleryAvailable[slot]" @error="galleryAvailable[slot] = false" class="gallery-photo" :src="galleryPhotoSlots[slot - 1]" :srcset="imageSrcset(galleryPhotoSlots[slot - 1]!)" sizes="(max-width: 900px) 90vw, 50vw" decoding="async" :alt="`${copy.artPortrait} ${slot}`" />
                 <template v-else>
-                  <Sparkles :size="22" />
-                  <span class="art-placeholder-title">{{ copy.artPortrait }}</span>
-                  <span class="art-placeholder-ratio">{{ copy.artRatioPortrait }}</span>
-                  <span class="art-placeholder-code">GALLERY {{ String(slot).padStart(2, '0') }} · 16:10</span>
+                  <img :src="imageSource('/images/brand-mark.png')" width="44" height="44" alt="" />
+                  <span v-if="galleryAvailable[slot] === false" class="art-placeholder-title">{{ copy.imageUnavailable }}</span>
                 </template>
               </motion.div>
             </div>
@@ -697,7 +684,7 @@ onBeforeUnmount(() => {
           </motion.div>
           <div class="faq-columns">
             <div v-for="(column, index) in [copy.questions.slice(0, Math.ceil(copy.questions.length / 2)), copy.questions.slice(Math.ceil(copy.questions.length / 2))]" :key="index" class="faq-list">
-              <FaqItem v-for="(item, itemIndex) in column" :key="itemIndex" :question="item.q" :answer="item.a" :expanded="expandedFaq === `${index}-${itemIndex}`" @toggle="toggleFaq(`${index}-${itemIndex}`)" />
+              <FaqItem v-for="(item, itemIndex) in column" :key="itemIndex" :question="item.q" :answer="item.a" :expanded="expandedFaq.has(`${index}-${itemIndex}`)" @toggle="toggleFaq(`${index}-${itemIndex}`)" />
             </div>
           </div>
         </div>

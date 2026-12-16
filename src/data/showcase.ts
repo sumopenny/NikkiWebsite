@@ -1897,9 +1897,5 @@ export const showcaseUi = {
   "dialogLabel": {
     "zh": "放大查看界面截图",
     "en": "Full-size interface preview"
-  },
-  "openApp": {
-    "zh": "打开暖立方工具集",
-    "en": "Open NikkiCube toolkit"
   }
 }

@@ -34,16 +34,16 @@ afterEach(() => {
   document.body.style.overflow = ''
   vi.useRealTimers(); vi.unstubAllGlobals()
 })
-function showcase() {
+async function showcase() {
   const wrapper = mount(FeatureShowcase, {
-    props: { language: 'zh', reducedMotion: true, appUrl: 'https://example.com', preloadReady: false },
+    props: { language: 'zh', reducedMotion: true, preloadReady: false },
     attachTo: document.body
   })
   wrappers.push(wrapper)
   return wrapper
 }
 it('renders no hidden original; opens with the thumbnail and releases it on close', async () => {
-  const wrapper = showcase()
+  const wrapper = await showcase()
   expect(document.querySelector('dialog img')).toBeNull()
   expect(FakeImage.instances).toHaveLength(0)
   expect(wrapper.html()).toContain('壁纸与入口') // also exercises test-utils HTML formatting dependencies
@@ -63,7 +63,7 @@ it('renders no hidden original; opens with the thumbnail and releases it on clos
   expect(document.body.style.overflow).toBe('')
 })
 it('skips failed originals reactively, retains the displayed image, and retries on reopening', async () => {
-  const wrapper = showcase()
+  const wrapper = await showcase()
   await wrapper.get('.showcase-image-button img').trigger('load')
   await wrapper.get('.showcase-image-button').trigger('click')
   FakeImage.instances[0]!.onload!(); await flushPromises()
@@ -85,7 +85,7 @@ it('skips failed originals reactively, retains the displayed image, and retries 
   expect((dialog.querySelector('.preview-next') as HTMLButtonElement).disabled).toBe(false)
 })
 it('ignores stale navigation after close and allows a failed thumbnail to be revisited', async () => {
-  const wrapper = showcase()
+  const wrapper = await showcase()
   await wrapper.get('.showcase-image-button img').trigger('error')
   expect(wrapper.find('.showcase-schematic').exists()).toBe(true)
   await wrapper.get('[data-view="character-profile"]').trigger('click')
@@ -97,6 +97,34 @@ it('ignores stale navigation after close and allows a failed thumbnail to be rev
   ;(document.querySelector('.preview-close') as HTMLButtonElement).click()
   stale(); await flushPromises()
   expect(document.querySelector('dialog img')).toBeNull()
+})
+
+it('keeps the selected tool when crossing the mobile breakpoint', async () => {
+  const query = Object.assign(new EventTarget(), { matches: true })
+  vi.stubGlobal('matchMedia', () => query)
+  const wrapper = await showcase()
+  await flushPromises()
+  const selected = () => wrapper.get('.showcase-categories .active').attributes('data-category')
+  expect(selected()).toBe('outfit')
+  await wrapper.get('[data-category="album"]').trigger('click')
+  query.matches = false
+  query.dispatchEvent(new Event('change'))
+  await flushPromises()
+  expect(wrapper.get('.showcase-categories button').attributes('data-category')).toBe('desktop')
+  expect(selected()).toBe('album')
+})
+
+it('shows the long parameter image only when ready and reuses its thumbnail in the dialog', async () => {
+  const wrapper = await showcase()
+  await wrapper.get('[data-category="album"]').trigger('click')
+  await wrapper.get('[data-view="image-parameters"]').trigger('click')
+  expect(wrapper.find('.parameter-panel .showcase-image-loading').exists()).toBe(true)
+  expect(wrapper.find('.parameter-panel button').exists()).toBe(false)
+  const preview = wrapper.get('.parameter-scroll img')
+  Object.defineProperty(preview.element, 'currentSrc', { value: '/parameters-small.webp' })
+  await preview.trigger('load')
+  await wrapper.get('.parameter-panel button').trigger('click')
+  expect(document.querySelector('dialog img')?.getAttribute('src')).toBe('/parameters-small.webp')
 })
 
 function likeCounter() {
