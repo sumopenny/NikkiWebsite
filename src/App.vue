@@ -456,7 +456,7 @@ onBeforeUnmount(() => {
     <header class="site-header">
       <div class="header-brand-group">
       <a class="brand" href="#top" :aria-label="language === 'zh' ? '暖立方首页' : 'NikkiCube home'" @click="closeMenu">
-        <span class="brand-mark"><img :src="imageSource('/images/brand-mark.png')" :alt="language === 'zh' ? '暖立方标志' : 'NikkiCube logo'" /></span>
+        <span class="brand-mark"><img :src="imageSource('/images/brand-mark.png?v=20261217')" :alt="language === 'zh' ? '暖立方标志' : 'NikkiCube logo'" /></span>
         <span class="brand-name">{{ language === 'zh' ? '暖立方' : 'NikkiCube' }}<small>{{ language === 'zh' ? '无限暖暖工具集' : 'Infinity Nikki Toolkit' }}</small></span>
       </a>
         <LikeCounter :language="language" :messages="{ like: language === 'zh' ? '点赞' : 'Like', likeTooltip: language === 'zh' ? '喜欢暖立方？点个赞支持一下，可连续点赞' : 'Like NikkiCube? Show your support — you can like more than once' }" />
@@ -518,7 +518,7 @@ onBeforeUnmount(() => {
               </Transition>
               <ImageLoading v-if="!heroReady" class="hero-loading" :language="language" />
               <div v-else-if="!heroHasPhoto" class="art-placeholder hero-placeholder">
-                <img :src="imageSource('/images/brand-mark.png')" width="54" height="54" alt="" />
+                <img :src="imageSource('/images/brand-mark.png?v=20261217')" width="54" height="54" alt="" />
                 <strong>{{ copy.imageUnavailable }}</strong>
               </div>
             </motion.div>
@@ -654,7 +654,7 @@ onBeforeUnmount(() => {
               <motion.div v-for="slot in gallerySlideCount" :key="slot" class="art-placeholder gallery-card" :class="{ 'has-photo': galleryAvailable[slot] }" :style="{ zIndex: galleryCardLayer(slot) }" :animate="galleryCardMotion(slot)" :transition="{ type: 'spring', stiffness: 140, damping: 24, mass: 0.8 }" role="group" aria-roledescription="slide" :aria-label="copy.gallerySlide(slot)" :aria-hidden="slot - 1 !== activeGalleryIndex ? 'true' : 'false'">
                 <img v-if="galleryAvailable[slot]" @error="galleryAvailable[slot] = false" class="gallery-photo" :src="galleryPhotoSlots[slot - 1]" :srcset="imageSrcset(galleryPhotoSlots[slot - 1]!)" sizes="(max-width: 900px) 90vw, 50vw" decoding="async" :alt="`${copy.artPortrait} ${slot}`" />
                 <template v-else>
-                  <img :src="imageSource('/images/brand-mark.png')" width="44" height="44" alt="" />
+                  <img :src="imageSource('/images/brand-mark.png?v=20261217')" width="44" height="44" alt="" />
                   <span v-if="galleryAvailable[slot] === false" class="art-placeholder-title">{{ copy.imageUnavailable }}</span>
                 </template>
               </motion.div>
@@ -693,7 +693,7 @@ onBeforeUnmount(() => {
 
     <footer class="site-footer">
       <div class="footer-main">
-        <a class="brand footer-brand" href="#top"><span class="brand-mark"><img :src="imageSource('/images/brand-mark.png')" :alt="language === 'zh' ? '暖立方标志' : 'NikkiCube logo'" /></span><span class="brand-name">{{ language === 'zh' ? '暖立方' : 'NikkiCube' }}<small>{{ language === 'zh' ? '无限暖暖工具集' : 'Infinity Nikki Toolkit' }}</small></span></a>
+        <a class="brand footer-brand" href="#top"><span class="brand-mark"><img :src="imageSource('/images/brand-mark.png?v=20261217')" :alt="language === 'zh' ? '暖立方标志' : 'NikkiCube logo'" /></span><span class="brand-name">{{ language === 'zh' ? '暖立方' : 'NikkiCube' }}<small>{{ language === 'zh' ? '无限暖暖工具集' : 'Infinity Nikki Toolkit' }}</small></span></a>
         <p>{{ copy.footerLine }}</p>
         <a class="back-top" href="#top" :aria-label="language === 'zh' ? '返回顶部' : 'Back to top'"><ArrowDown :size="17" /></a>
       </div>

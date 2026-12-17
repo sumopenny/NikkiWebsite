@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
           <span v-if="imageReady" class="image-open-hint"><Maximize2 :size="17" /> {{ showcaseUi.openImage[language] }}</span>
         </motion.button>
         <div v-else-if="imageState === 'failed'" class="showcase-schematic failed-image" role="status">
-          <img :src="imageSource('/images/brand-mark.png')" width="52" height="52" alt="" />
+          <img :src="imageSource('/images/brand-mark.png?v=20261217')" width="52" height="52" alt="" />
           <strong>{{ language === 'zh' ? '暖立方' : 'NikkiCube' }}</strong>
           <span>{{ language === 'zh' ? '图片暂时无法显示' : 'Image temporarily unavailable' }}</span>
         </div>
