@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
         </div>
         <motion.button v-else-if="view.image && imageState !== 'failed'" type="button" class="showcase-image-button" :class="{ 'is-loading': !imageReady }" :aria-busy="!imageReady" :aria-label="`${showcaseUi.openImage[language]}: ${(view.caption ?? view.label)[language]}`" :aria-disabled="!imageReady" :style="{ rotateX, rotateY, transformPerspective: 1200 }" :while-hover="reducedMotion ? undefined : { scale: 1.008 }" @pointermove="movePointer" @pointerleave="resetTilt" @click="openImage">
           <Transition name="screenshot-switch" type="transition" mode="out-in" @after-enter="syncPreviewImage">
-            <img v-if="mounted" ref="previewImage" :key="view.id" :data-view-id="view.id" :class="{ 'is-profile-image': ['character-profile', 'mobile-home', 'redeem-codes'].includes(view.id) }" :src="imageSource(view.image)" :srcset="imageSrcset(view.image)" sizes="(max-width: 900px) 100vw, 65vw" :alt="view.alt[language]" decoding="async" loading="lazy" @load="imageLoaded" @error="failImage" />
+            <img v-if="mounted" ref="previewImage" :key="view.id" :data-view-id="view.id" :class="{ 'is-profile-image': ['character-profile', 'mobile-home', 'mobile-profile', 'redeem-codes'].includes(view.id) }" :src="imageSource(view.image)" :srcset="imageSrcset(view.image)" sizes="(max-width: 900px) 100vw, 65vw" :alt="view.alt[language]" decoding="async" loading="lazy" @load="imageLoaded" @error="failImage" />
           </Transition>
           <ImageLoading v-if="!imageReady" :language="language" />
           <span v-if="imageReady" class="image-open-hint"><Maximize2 :size="17" /> {{ showcaseUi.openImage[language] }}</span>

@@ -88,7 +88,11 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
   },
   {
     "q": "手机上可以使用哪些功能？",
-    "a": "手机主页可查看角色资料，进入搭配码、家园方案、相机参数和暖暖档案，并查看数据迁移指引。解析照片或代码、查看兑换码、制作头像和抽卡吉时，也可从顶部“工具”菜单打开。相册管理、自动接收搭配码和专项清理仅限电脑端。"
+    "a": "主页可直接打开参数解析、头像制作、抽卡吉时和兑换码。搭配码、家园方案、相机参数和暖暖档案在底部导航栏。想回主页，点「更多」顶部的「回主页」即可。相册管理、自动接收搭配码和专项清理仅限电脑端。"
+  },
+  {
+    "q": "手机主页的背景怎么换？",
+    "a": "轻点主页顶部的背景，选择一张喜欢的图片。设置后再次点击背景，可选择「更换背景」或「恢复默认」。自定义背景保存在当前浏览器中。"
   },
   {
     "q": "如何把电脑数据迁移到手机？",
@@ -216,7 +220,11 @@ export function getPageCopy(language: Language, gallerySlideCount: number) {
   },
   {
     "q": "Which features work on a phone?",
-    "a": "The mobile home page shows your character profile, shortcuts to outfits, home schemes, camera presets and Nikki Archive, plus data transfer guidance. Photo/code parsers, redeem codes, avatar creation and lucky times are also available in the top Tools menu. Album management, automatic outfit code imports and targeted cleanup are desktop only."
+    "a": "Tap Parse, Avatar, Lucky time or Codes on the home page. Use the bottom bar for outfits, home plans, camera presets and Nikki Archive. To return, tap Home at the top of More. Albums, automatic outfit code imports and targeted cleanup require a computer."
+  },
+  {
+    "q": "How do I change my mobile home cover?",
+    "a": "Tap the background at the top of the home page and choose a photo. Tap it again to select Change cover or Reset. Your custom cover is saved in this browser."
   },
   {
     "q": "How do I move desktop data to my phone?",

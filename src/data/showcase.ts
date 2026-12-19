@@ -75,79 +75,115 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Your Nikki essentials, on the go"
         },
         "body": {
-          "zh": "在手机主页查看角色资料，快速进入收藏与档案，也能查看新兑换码提醒和暖立方官网入口。",
-          "en": "View your character profile, open collections and archives, and find new-code notices and the NikkiCube website link from the mobile home page."
+          "zh": "点一下主页背景，换上喜欢的照片。轻点角色卡片，就能查看角色资料。",
+          "en": "Tap the background to set a favorite photo as your cover. Tap your character card to open your profile."
         },
         "points": {
           "zh": [
-            "快速进入搭配码、家园方案、相机参数与暖暖档案",
-            "快捷打开兑换码、头像模拟器与抽卡吉时",
-            "查看使用帮助和跨设备数据迁移指引"
+            "主页可直接打开参数解析、头像制作、抽卡吉时和兑换码",
+            "从底部导航进入搭配码、家园方案、相机参数和暖暖档案",
+            "有新兑换码时，点击主页提醒即可查看"
           ],
           "en": [
-            "Open outfits, home schemes, camera presets and Nikki Archive",
-            "Quick access to redeem codes, avatar creation and lucky times",
-            "Find help and cross-device data transfer guidance"
+            "Open Parse, Avatar, Lucky time or Codes from the home page",
+            "Use the bottom bar for outfits, home plans, camera presets and Nikki Archive",
+            "Tap a new code notice to see the rewards"
           ]
         },
         "note": {
-          "zh": "新兑换码提醒显示在站内主页；兑换标记保存在当前浏览器。",
-          "en": "New-code notices appear on the home page; redemption marks are stored in the current browser."
+          "zh": "点赞区有 6 张插画，点「换张插画」就能切换。点赞时还会飘起小爱心。",
+          "en": "Tap “Change illustration” to cycle through six illustrations. Tap the heart to send a like and see hearts float up."
         },
         "image": "/images/screenshots/mobile-home.webp",
         "alt": {
-          "zh": "手机主页：角色查询、新兑换码提醒与功能入口",
-          "en": "Mobile home with character lookup, new-code notices and feature shortcuts"
+          "zh": "手机主页的自定义背景、角色卡片、快捷工具和点赞插画",
+          "en": "Mobile home with a custom cover, character card, quick tools and like illustration"
         },
         "schematicItems": {
           "zh": [
+            "自定义背景",
             "角色资料",
-            "收藏与档案",
-            "新兑换码提醒",
-            "暖立方官网"
+            "快捷工具",
+            "底部导航"
           ],
           "en": [
+            "Custom cover",
             "Character profile",
-            "Collections & archive",
-            "New-code notices",
-            "NikkiCube website"
+            "Quick tools",
+            "Bottom navigation"
           ]
+        }
+      },
+      {
+        "id": "mobile-profile",
+        "label": {
+          "zh": "手机角色资料",
+          "en": "Mobile profile"
+        },
+        "title": {
+          "zh": "随时查看你的角色资料",
+          "en": "Your character at a glance"
+        },
+        "body": {
+          "zh": "点击手机主页或「更多」里的角色卡片，进入角色资料页。首次使用时，输入游戏 UID 即可查找角色。",
+          "en": "Tap the character card on the home page or in More. Enter your game UID to find your character the first time."
+        },
+        "points": {
+          "zh": [
+            "查看昵称、等级、角色创建时间和资料更新时间",
+            "点击「复制」即可复制角色 UID",
+            "点击「切换头像框」试戴喜欢的头像框"
+          ],
+          "en": [
+            "Check your nickname, level, creation date and last profile update",
+            "Tap Copy to copy your UID",
+            "Tap “Change frame” to try on avatar frames"
+          ]
+        },
+        "note": {
+          "zh": "点击「查询并更新」可刷新资料。想切换角色，先输入新角色的 UID 再查询。",
+          "en": "Tap “Search and update” to refresh your profile. To switch characters, enter a different UID first."
+        },
+        "image": "/images/screenshots/mobile-profile.webp",
+        "alt": {
+          "zh": "手机角色资料页的头像、等级、UID 复制按钮和切换角色区域",
+          "en": "Mobile profile with avatar, level, UID copy button and character switcher"
         }
       },
       {
         "id": "character-profile",
         "label": {
-          "zh": "角色资料",
-          "en": "Character profile"
+          "zh": "电脑角色资料",
+          "en": "Desktop profile"
         },
         "title": {
           "zh": "熟悉的角色，也在这里",
           "en": "Your character, right here"
         },
         "body": {
-          "zh": "电脑端在游戏相册中查看角色资料；手机端可在主页输入 UID 查询，并选择喜欢的头像框。",
-          "en": "View character details in the game album on desktop, or enter your UID on the mobile home page. Choose a frame for your avatar."
+          "zh": "在电脑上打开游戏相册，点击顶部的角色昵称或账号，即可查看当前角色的资料。",
+          "en": "Open your game album on desktop and click the nickname or account at the top to view the current character’s profile."
         },
         "points": {
           "zh": [
-            "查看昵称、UID、等级与角色时间信息",
-            "从角色资料进入头像框预览",
-            "应用喜欢的头像框，也可下载保存头像"
+            "查看角色头像、昵称、UID 和等级",
+            "查看角色创建时间和资料更新时间",
+            "试戴头像框，应用喜欢的款式或下载头像"
           ],
           "en": [
-            "View nickname, UID, level and character dates",
-            "Preview frames from the character profile",
-            "Apply your favorite frame or download the framed avatar"
+            "See your avatar, nickname, UID and level",
+            "Check when your character was created and when the profile was last updated",
+            "Try on frames, apply a favorite or download your avatar"
           ]
         },
         "note": {
-          "zh": "角色资料依赖对应账号的数据；头像框选择仅用于本站展示。",
-          "en": "Profile details depend on available account data. Frame choices affect this app's display only."
+          "zh": "更换头像框只影响暖立方内的显示，不会修改游戏头像。",
+          "en": "Changing your frame only affects how your avatar looks in NikkiCube. Your in-game avatar stays the same."
         },
         "image": "/images/screenshots/character-profile.webp",
         "alt": {
-          "zh": "角色资料界面截图",
-          "en": "Character profile interface screenshot"
+          "zh": "电脑端游戏相册菜单里的角色资料和切换头像框按钮",
+          "en": "Character profile and avatar frame button in the desktop game album menu"
         }
       }
     ]
@@ -197,42 +233,6 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "alt": {
           "zh": "相册打开入口：授权游戏目录、独立相册和兼容只读模式",
           "en": "Album entry with game folder, separate album and read-only options"
-        }
-      },
-      {
-        "id": "meowstar-album",
-        "label": {
-          "zh": "喵星图相册",
-          "en": "MeowStar album"
-        },
-        "title": {
-          "zh": "用喵星图连接电脑相册",
-          "en": "Connect your album with MeowStar"
-        },
-        "body": {
-          "zh": "浏览器无法直接打开文件夹时，在「我的相册」选择「喵星图相册」，按指引安装喵星图和暖立方相册插件。",
-          "en": "If your browser cannot open a folder, choose MeowStar album in My Albums. Follow the guide to install MeowStar and the NikkiCube album plugin."
-        },
-        "points": {
-          "zh": [
-            "在插件中启动连接服务，回到网页点击「查找并连接」",
-            "切换游戏账号或打开独立相册，照片变化时自动刷新",
-            "收藏、添加备注、定位原图，或从「最近删除」恢复照片"
-          ],
-          "en": [
-            "Start the plugin service, then select Find and connect on the website",
-            "Switch accounts or open a separate album. Photos refresh automatically",
-            "Add favorites and notes, locate originals or restore photos from Recently Deleted"
-          ]
-        },
-        "note": {
-          "zh": "使用时请保持服务运行。暂不支持自动接收搭配码、导入照片或将旋转结果保存到原图。",
-          "en": "Keep the service running. Automatic outfit code imports, photo imports and saving rotations to originals are unavailable."
-        },
-        "image": "/images/screenshots/meowstar-album.webp",
-        "alt": {
-          "zh": "喵星图相册连接窗口，左侧为安装步骤，右侧为查找并连接按钮",
-          "en": "MeowStar setup steps and the Find and connect button"
         }
       },
       {
@@ -468,13 +468,49 @@ export const showcaseCategories: ShowcaseCategory[] = [
           ]
         },
         "note": {
-          "zh": "点击图片右下角圆圈可多选，手机端也可长按图片选择；照片在本地浏览器中读取与预览。",
-          "en": "Use the circle at the bottom right of an image to select multiple items, or long-press on mobile. Photos are read and previewed locally."
+          "zh": "点击照片右下角的圆圈可多选。通过喵星图打开相册时，还可以从大图工具栏定位原图。",
+          "en": "Click the circle at the bottom right of each photo to select multiple photos. In a MeowStar album, use the preview toolbar to locate the original file."
         },
         "image": "/images/screenshots/photo-lightbox.webp",
         "alt": {
           "zh": "照片大图预览界面截图",
           "en": "Full-size photo preview interface screenshot"
+        }
+      },
+      {
+        "id": "meowstar-album",
+        "label": {
+          "zh": "喵星图相册",
+          "en": "MeowStar album"
+        },
+        "title": {
+          "zh": "用喵星图连接电脑相册",
+          "en": "Connect your album with MeowStar"
+        },
+        "body": {
+          "zh": "浏览器无法直接打开文件夹时，在「我的相册」选择「喵星图相册」，按指引安装喵星图和暖立方相册插件。",
+          "en": "If your browser cannot open a folder, choose MeowStar album in My Albums. Follow the guide to install MeowStar and the NikkiCube album plugin."
+        },
+        "points": {
+          "zh": [
+            "在插件中启动连接服务，回到网页点击「查找并连接」",
+            "切换游戏账号或打开独立相册，照片变化时自动刷新",
+            "收藏、添加备注、定位原图，或从「最近删除」恢复照片"
+          ],
+          "en": [
+            "Start the plugin service, then select Find and connect on the website",
+            "Switch accounts or open a separate album. Photos refresh automatically",
+            "Add favorites and notes, locate originals or restore photos from Recently Deleted"
+          ]
+        },
+        "note": {
+          "zh": "使用时请保持服务运行。暂不支持自动接收搭配码、导入照片或将旋转结果保存到原图。",
+          "en": "Keep the service running. Automatic outfit code imports, photo imports and saving rotations to originals are unavailable."
+        },
+        "image": "/images/screenshots/meowstar-album.webp",
+        "alt": {
+          "zh": "喵星图相册连接窗口，左侧为安装步骤，右侧为查找并连接按钮",
+          "en": "MeowStar setup steps and the Find and connect button"
         }
       },
       {
@@ -695,12 +731,12 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "points": {
           "zh": [
             "查看服饰、妆容与部件染色条件",
-            "从方案卡片或工具菜单打开",
+            "从方案卡片、「工具」菜单或手机主页的「参数解析」打开",
             "已成功解析的搭配码会在本地缓存"
           ],
           "en": [
             "View clothing, makeup and dye requirements on piece cards",
-            "Open from a scheme card or the tools menu",
+            "Open from an outfit card, Tools or Parse on the mobile home page",
             "Reuse successfully parsed codes from local cache"
           ]
         },
@@ -710,13 +746,13 @@ export const showcaseCategories: ShowcaseCategory[] = [
         },
         "image": "/images/screenshots/outfit-code.webp",
         "alt": {
-          "zh": "搭配码解析界面界面截图",
-          "en": "Outfit code parser interface screenshot"
+          "zh": "搭配码解析结果",
+          "en": "Outfit code results"
         },
         "schematicItems": {
           "zh": [
             "查看服饰、妆容与部件染色条件",
-            "从方案卡片或工具菜单打开",
+            "查看妆容部件",
             "已成功解析的搭配码会在本地缓存"
           ],
           "en": [
@@ -1129,8 +1165,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Parse a photo or a parameter code"
         },
         "body": {
-          "zh": "在工具菜单中选择游戏原图，或输入相机参数码、搭配码进行解析。",
-          "en": "Choose an original game photo or enter a camera or outfit code from the tools menu."
+          "zh": "从「工具」菜单或手机主页的「参数解析」进入，选择游戏原图，或输入相机参数码、搭配码。",
+          "en": "Open the parser from Tools or tap Parse on the mobile home page. Choose an original game photo or enter a camera preset code or outfit code."
         },
         "points": {
           "zh": [
@@ -1621,8 +1657,8 @@ export const showcaseCategories: ShowcaseCategory[] = [
           "en": "Frame your favorite photo with Nikki"
         },
         "body": {
-          "zh": "选择喜欢的头像框，为照片调整取景并保存头像；支持动态头像框的实时预览。",
-          "en": "Frame and crop a favorite photo, save your avatar and preview supported animated frames."
+          "zh": "从「工具」菜单或手机主页的「头像制作」进入，选择头像框，调整照片取景，还能实时预览动态效果。",
+          "en": "Open Avatar simulator from Tools or tap Avatar on the mobile home page. Choose a frame, crop your photo and preview animated effects."
         },
         "points": {
           "zh": [
@@ -1719,11 +1755,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "points": {
           "zh": [
             "日期、时段、面朝方位与需避开生肖参考",
-            "通过工具菜单直接打开"
+            "从「工具」菜单或手机主页的「抽卡吉时」打开"
           ],
           "en": [
             "Reference dates, times, facing directions and zodiac signs to avoid",
-            "Open directly from the tools menu"
+            "Open from Tools or tap Lucky time on the mobile home page"
           ]
         },
         "note": {
@@ -1738,11 +1774,11 @@ export const showcaseCategories: ShowcaseCategory[] = [
         "schematicItems": {
           "zh": [
             "日期、时段、面朝方位与需避开生肖参考",
-            "通过工具菜单直接打开"
+            "工具菜单或手机主页"
           ],
           "en": [
             "Dates, times, facing directions and zodiac signs to avoid",
-            "Open from the tools menu"
+            "Tools or mobile home"
           ]
         }
       },
