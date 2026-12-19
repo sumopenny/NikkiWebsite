@@ -99,18 +99,21 @@ it('ignores stale navigation after close and allows a failed thumbnail to be rev
   expect(document.querySelector('dialog img')).toBeNull()
 })
 
-it('keeps the selected tool when crossing the mobile breakpoint', async () => {
+it('shares category order and default view across layouts and keeps the selection on resize', async () => {
   const query = Object.assign(new EventTarget(), { matches: true })
   vi.stubGlobal('matchMedia', () => query)
   const wrapper = await showcase()
   await flushPromises()
   const selected = () => wrapper.get('.showcase-categories .active').attributes('data-category')
-  expect(selected()).toBe('outfit')
+  const order = () => wrapper.findAll('[data-category]').map(button => button.attributes('data-category'))
+  const initialOrder = order()
+  expect(selected()).toBe('desktop')
+  expect(wrapper.get('[data-view].active').attributes('data-view')).toBe('desktop-home')
   await wrapper.get('[data-category="album"]').trigger('click')
   query.matches = false
   query.dispatchEvent(new Event('change'))
   await flushPromises()
-  expect(wrapper.get('.showcase-categories button').attributes('data-category')).toBe('desktop')
+  expect(order()).toEqual(initialOrder)
   expect(selected()).toBe('album')
 })
 

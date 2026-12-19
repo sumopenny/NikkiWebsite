@@ -11,11 +11,11 @@ import { showcaseCategories as configuredCategories, showcaseUi, type CategoryId
 
 const props = defineProps<{ language: Language; reducedMotion: boolean; preloadReady: boolean }>()
 // 缺少源图时沿用已有功能示意图，不请求不存在的文件。
-const showcaseCategories = configuredCategories.map(c => ({ ...c, views: c.views.map(v => v.image && !hasImage(v.image) ? { ...v, image: null } : v) }))
+const categories = configuredCategories.map(c => ({ ...c, views: c.views.map(v => v.image && !hasImage(v.image) ? { ...v, image: null } : v) }))
 const categoryIcons = { desktop: Monitor, album: Images, outfit: Shirt, home: House, camera: Camera, resonance: Sparkles, tools: ScanSearch }
-const activeCategoryId = ref<CategoryId>(showcaseCategories[0]!.id)
+const activeCategoryId = ref<CategoryId>(categories[0]!.id)
 const rememberedViews = ref<Record<string, string>>({})
-const category = computed(() => showcaseCategories.find(item => item.id === activeCategoryId.value)!)
+const category = computed(() => categories.find(item => item.id === activeCategoryId.value)!)
 const view = computed(() => category.value.views.find(item => item.id === rememberedViews.value[category.value.id]) ?? category.value.views[0]!)
 const viewNumber = computed(() => category.value.views.indexOf(view.value) + 1)
 const imageState = ref<'loading' | 'ready' | 'failed'>('loading')
@@ -29,10 +29,6 @@ const nearby = ref(false)
 const mobile = ref(false)
 let mobileQuery: MediaQueryList | undefined
 function updateLayout() { mobile.value = mobileQuery?.matches ?? false }
-const mobileOrder: CategoryId[] = ['outfit', 'resonance', 'camera', 'home', 'desktop', 'tools', 'album']
-const categories = computed(() => mobile.value
-  ? [...showcaseCategories].sort((a, b) => mobileOrder.indexOf(a.id) - mobileOrder.indexOf(b.id))
-  : showcaseCategories)
 let observer: IntersectionObserver | undefined
 function selectCategory(id: CategoryId) {
   if (activeCategoryId.value === id) centerCategory()
@@ -43,7 +39,6 @@ onMounted(() => {
   mobileQuery = window.matchMedia?.('(max-width: 900px)')
   mobileQuery?.addEventListener('change', updateLayout)
   updateLayout()
-  if (mobile.value) selectCategory('outfit')
   if (preview.value && 'IntersectionObserver' in window) {
     observer = new IntersectionObserver(([entry]) => {
       nearby.value = Boolean(entry?.isIntersecting)
@@ -51,7 +46,6 @@ onMounted(() => {
     }, { rootMargin: '240px 0px' })
     observer.observe(preview.value)
   } else nearby.value = true
-  // 确定首选分类后才加载截图，避免手机额外下载电脑主页。
   mounted.value = true
   connection = (navigator as Navigator & { connection?: ConnectionInfo }).connection
   connection?.addEventListener('change', scheduleScreenshots)
